@@ -1,5 +1,11 @@
 # SchoolHub — Sistema de Gestión Escolar Integral (Equipo 9)
 
+**[Abrir demo de SchoolHub](https://sdk334.github.io/portfolio-demos/schoolhub/)**
+
+Proyecto académico del Equipo 9. La demo reproduce el CRUD de alumnos con datos ficticios en el navegador. Puedes dar de alta una boleta, buscarla, cambiar el grupo y eliminar el registro.
+
+Para explorar la aplicación completa, instala PHP 7.4 o posterior y ejecuta `php -S localhost:8000` desde la raíz. Abre `http://localhost:8000` y usa una cuenta de prueba indicada abajo. El prototipo PHP y su almacenamiento JSON están pensados para ejecución local con datos de ejemplo.
+
 ---
 
 ## Descripción

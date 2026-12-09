@@ -6,6 +6,14 @@ const ROLES = {
     TUTOR: 'tutor'
 };
 
+function enviarJSON(url, metodo, datos) {
+    return fetch(url, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+    });
+}
+
 // Objeto de Base de Datos - Maneja todas las llamadas a la API
 const BD = {
     // URL base de la API (ruta relativa)
@@ -14,11 +22,7 @@ const BD = {
     // Autenticar usuario (inicio de sesión)
     async autenticar(nombreUsuario, contrasena) {
         try {
-            const respuesta = await fetch(`${this.URL_API}/iniciar_sesion.php`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: nombreUsuario, password: contrasena })
-            });
+            const respuesta = await enviarJSON(`${this.URL_API}/iniciar_sesion.php`, 'POST', { username: nombreUsuario, password: contrasena });
             const datos = await respuesta.json();
             return datos;
         } catch (error) {
@@ -52,11 +56,7 @@ const BD = {
     // Justificar una inasistencia
     async justificarInasistencia(id, motivo) {
         try {
-            const respuesta = await fetch(`${this.URL_API}/faltas.php`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, reason: motivo })
-            });
+            const respuesta = await enviarJSON(`${this.URL_API}/faltas.php`, 'POST', { id, reason: motivo });
             const datos = await respuesta.json();
             return datos.success;
         } catch (error) {
@@ -68,11 +68,7 @@ const BD = {
     // Crear nuevo usuario
     async crearUsuario(datosUsuario) {
         try {
-            const respuesta = await fetch(`${this.URL_API}/crear_usuario.php`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(datosUsuario)
-            });
+            const respuesta = await enviarJSON(`${this.URL_API}/crear_usuario.php`, 'POST', datosUsuario);
             return await respuesta.json();
         } catch (error) {
             console.error('Error al crear usuario:', error);
@@ -94,11 +90,7 @@ const BD = {
     // Guardar calificaciones
     async guardarCalificaciones(datosCalificaciones) {
         try {
-            const respuesta = await fetch(`${this.URL_API}/guardar_calificaciones.php`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(datosCalificaciones)
-            });
+            const respuesta = await enviarJSON(`${this.URL_API}/guardar_calificaciones.php`, 'POST', datosCalificaciones);
             return await respuesta.json();
         } catch (error) {
             console.error('Error al guardar calificaciones:', error);
@@ -120,11 +112,7 @@ const BD = {
     // Cambiar estado del periodo de inscripción
     async cambiarPeriodoInscripcion(type = 'higher') {
         try {
-            const respuesta = await fetch(`${this.URL_API}/alternar_inscripcion.php`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type })
-            });
+            const respuesta = await enviarJSON(`${this.URL_API}/alternar_inscripcion.php`, 'POST', { type });
             return await respuesta.json();
         } catch (error) {
             console.error('Error al cambiar periodo:', error);
@@ -166,11 +154,7 @@ BD.obtenerHorarios = async function (level) {
 // Método adicional: Cambiar estatus de usuario (activo/inactivo)
 BD.cambiarEstatusUsuario = async function (idUsuario) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/actualizar_usuario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'toggle_status', userId: idUsuario })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/actualizar_usuario.php`, 'POST', { action: 'toggle_status', userId: idUsuario });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al cambiar estatus:', error);
@@ -181,11 +165,7 @@ BD.cambiarEstatusUsuario = async function (idUsuario) {
 // Método adicional: Eliminar usuario
 BD.eliminarUsuario = async function (idUsuario) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/actualizar_usuario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'delete', userId: idUsuario })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/actualizar_usuario.php`, 'POST', { action: 'delete', userId: idUsuario });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar usuario:', error);
@@ -211,11 +191,7 @@ BD.obtenerSolicitudesJustificante = async function () {
 // Método: Crear nueva solicitud de justificante
 BD.crearSolicitudJustificante = async function (datosSolicitud) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/solicitudes_justificacion.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...datosSolicitud })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/solicitudes_justificacion.php`, 'POST', { action: 'create', ...datosSolicitud });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear solicitud:', error);
@@ -226,11 +202,7 @@ BD.crearSolicitudJustificante = async function (datosSolicitud) {
 // Método: Aprobar solicitud de justificante
 BD.aprobarSolicitudJustificante = async function (id, respuestaAdmin) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/solicitudes_justificacion.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'approve', id, adminResponse: respuestaAdmin })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/solicitudes_justificacion.php`, 'POST', { action: 'approve', id, adminResponse: respuestaAdmin });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al aprobar solicitud:', error);
@@ -241,11 +213,7 @@ BD.aprobarSolicitudJustificante = async function (id, respuestaAdmin) {
 // Método: Rechazar solicitud de justificante
 BD.rechazarSolicitudJustificante = async function (id, respuestaAdmin) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/solicitudes_justificacion.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'reject', id, adminResponse: respuestaAdmin })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/solicitudes_justificacion.php`, 'POST', { action: 'reject', id, adminResponse: respuestaAdmin });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al rechazar solicitud:', error);
@@ -281,11 +249,7 @@ BD.obtenerGrupos = async function (filtros = {}) {
 // Método: Crear grupo
 BD.crearGrupo = async function (datosGrupo) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/grupos.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...datosGrupo })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/grupos.php`, 'POST', { action: 'create', ...datosGrupo });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear grupo:', error);
@@ -296,11 +260,7 @@ BD.crearGrupo = async function (datosGrupo) {
 // Método: Actualizar grupo
 BD.actualizarGrupo = async function (id, datosGrupo) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/grupos.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update', id, ...datosGrupo })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/grupos.php`, 'POST', { action: 'update', id, ...datosGrupo });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al actualizar grupo:', error);
@@ -311,11 +271,7 @@ BD.actualizarGrupo = async function (id, datosGrupo) {
 // Método: Eliminar grupo
 BD.eliminarGrupo = async function (id) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/grupos.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'delete', id })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/grupos.php`, 'POST', { action: 'delete', id });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar grupo:', error);
@@ -326,11 +282,7 @@ BD.eliminarGrupo = async function (id) {
 // Método: Asignar docente a grupo (RF-3)
 BD.asignarDocenteAGrupo = async function (groupId, teacherId, teacherName) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/grupos.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'assignTeacher', groupId, teacherId, teacherName })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/grupos.php`, 'POST', { action: 'assignTeacher', groupId, teacherId, teacherName });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al asignar docente:', error);
@@ -341,11 +293,7 @@ BD.asignarDocenteAGrupo = async function (groupId, teacherId, teacherName) {
 // Método: Agregar alumno a grupo
 BD.agregarAlumnoAGrupo = async function (groupId, studentId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/grupos.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'addStudent', groupId, studentId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/grupos.php`, 'POST', { action: 'addStudent', groupId, studentId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al agregar alumno:', error);
@@ -383,11 +331,7 @@ BD.obtenerMaterias = async function (filtros = {}) {
 // Método: Crear materia
 BD.crearMateria = async function (datosMateria) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...datosMateria })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'create', ...datosMateria });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear materia:', error);
@@ -398,11 +342,7 @@ BD.crearMateria = async function (datosMateria) {
 // Método: Actualizar materia
 BD.actualizarMateria = async function (id, datosMateria) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update', id, ...datosMateria })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'update', id, ...datosMateria });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al actualizar materia:', error);
@@ -413,11 +353,7 @@ BD.actualizarMateria = async function (id, datosMateria) {
 // Método: Eliminar materia
 BD.eliminarMateria = async function (id) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'delete', id })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'delete', id });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar materia:', error);
@@ -453,11 +389,7 @@ BD.obtenerAsistencia = async function (filtros = {}) {
 // Método: Registrar asistencia de un grupo
 BD.registrarAsistencia = async function (groupId, date, records, teacherId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/asistencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'register', groupId, date, records, teacherId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/asistencias.php`, 'POST', { action: 'register', groupId, date, records, teacherId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al registrar asistencia:', error);
@@ -468,11 +400,7 @@ BD.registrarAsistencia = async function (groupId, date, records, teacherId) {
 // Método: Obtener estadísticas de asistencia
 BD.obtenerEstadisticasAsistencia = async function (filtros = {}) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/asistencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'getStats', ...filtros })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/asistencias.php`, 'POST', { action: 'getStats', ...filtros });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al obtener estadísticas:', error);
@@ -503,11 +431,7 @@ BD.obtenerInscripciones = async function (studentId) {
 // Método: Inscribirse a materia (RF-9)
 BD.inscribirseAMateria = async function (datosInscripcion) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/inscripciones.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'enroll', ...datosInscripcion })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/inscripciones.php`, 'POST', { action: 'enroll', ...datosInscripcion });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al inscribirse:', error);
@@ -518,11 +442,7 @@ BD.inscribirseAMateria = async function (datosInscripcion) {
 // Método: Dar de baja materia (RF-10)
 BD.darDeBajaMateria = async function (enrollmentId, reason) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/inscripciones.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'drop', enrollmentId, reason })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/inscripciones.php`, 'POST', { action: 'drop', enrollmentId, reason });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al dar de baja:', error);
@@ -556,11 +476,7 @@ BD.obtenerNotificaciones = async function (userId, soloNoLeidas = false) {
 // Método: Crear notificación
 BD.crearNotificacion = async function (datosNotificacion) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/notificaciones.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...datosNotificacion })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/notificaciones.php`, 'POST', { action: 'create', ...datosNotificacion });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear notificación:', error);
@@ -571,11 +487,7 @@ BD.crearNotificacion = async function (datosNotificacion) {
 // Método: Marcar notificación como leída
 BD.marcarNotificacionLeida = async function (notificationId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/notificaciones.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'markRead', notificationId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/notificaciones.php`, 'POST', { action: 'markRead', notificationId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al marcar notificación:', error);
@@ -586,11 +498,7 @@ BD.marcarNotificacionLeida = async function (notificationId) {
 // Método: Marcar todas como leídas
 BD.marcarTodasLeidas = async function (userId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/notificaciones.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'markAllRead', userId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/notificaciones.php`, 'POST', { action: 'markAllRead', userId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error:', error);
@@ -626,11 +534,7 @@ BD.obtenerIncidencias = async function (filtros = {}) {
 // Método: Crear incidencia (RF-7 - Docente)
 BD.crearIncidencia = async function (datosIncidencia) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/incidencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...datosIncidencia })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/incidencias.php`, 'POST', { action: 'create', ...datosIncidencia });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear incidencia:', error);
@@ -641,11 +545,7 @@ BD.crearIncidencia = async function (datosIncidencia) {
 // Método: Revisar incidencia (RF-3 - Admin)
 BD.revisarIncidencia = async function (id, adminResponse, status = 'revisada') {
     try {
-        const respuesta = await fetch(`${this.URL_API}/incidencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'review', id, adminResponse, status })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/incidencias.php`, 'POST', { action: 'review', id, adminResponse, status });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al revisar incidencia:', error);
@@ -656,11 +556,7 @@ BD.revisarIncidencia = async function (id, adminResponse, status = 'revisada') {
 // Método: Aplicar sanción (RF-3 - Admin)
 BD.aplicarSancion = async function (id, sanctionData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/incidencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'applySanction', id, ...sanctionData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/incidencias.php`, 'POST', { action: 'applySanction', id, ...sanctionData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al aplicar sanción:', error);
@@ -671,11 +567,7 @@ BD.aplicarSancion = async function (id, sanctionData) {
 // Método: Obtener estadísticas de incidencias
 BD.obtenerEstadisticasIncidencias = async function (filtros = {}) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/incidencias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'getStats', ...filtros })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/incidencias.php`, 'POST', { action: 'getStats', ...filtros });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al obtener estadísticas:', error);
@@ -710,11 +602,7 @@ BD.obtenerMaterias = async function (level = null) {
 // Método: Crear materia
 BD.crearMateria = async function (subjectData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...subjectData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'create', ...subjectData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear materia:', error);
@@ -725,11 +613,7 @@ BD.crearMateria = async function (subjectData) {
 // Método: Actualizar materia
 BD.actualizarMateria = async function (subjectData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'update', ...subjectData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'update', ...subjectData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al actualizar materia:', error);
@@ -740,11 +624,7 @@ BD.actualizarMateria = async function (subjectData) {
 // Método: Eliminar materia
 BD.eliminarMateria = async function (id) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'delete', id })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/materias.php`, 'POST', { action: 'delete', id });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar materia:', error);
@@ -763,11 +643,7 @@ DB.deleteSubject = (id) => BD.eliminarMateria(id);
 // ============================================
 BD.actualizarPerfil = async function (userId, profileData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/actualizar_perfil.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, ...profileData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/actualizar_perfil.php`, 'POST', { userId, ...profileData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al actualizar perfil:', error);
@@ -781,11 +657,7 @@ DB.updateProfile = (userId, data) => BD.actualizarPerfil(userId, data);
 // ============================================
 BD.solicitarRecuperacion = async function (email) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/recuperar_contrasena.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'request', email })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/recuperar_contrasena.php`, 'POST', { action: 'request', email });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al solicitar recuperación:', error);
@@ -795,11 +667,7 @@ BD.solicitarRecuperacion = async function (email) {
 
 BD.validarTokenRecuperacion = async function (token) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/recuperar_contrasena.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'validate', token })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/recuperar_contrasena.php`, 'POST', { action: 'validate', token });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al validar token:', error);
@@ -809,11 +677,7 @@ BD.validarTokenRecuperacion = async function (token) {
 
 BD.resetearContrasena = async function (token, newPassword) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/recuperar_contrasena.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'reset', token, newPassword })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/recuperar_contrasena.php`, 'POST', { action: 'reset', token, newPassword });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al resetear contraseña:', error);
@@ -871,11 +735,7 @@ BD.obtenerVacantes = async function () {
 // Método: Asignar materia a docente
 BD.asignarMateriaADocente = async function (teacherId, subjectId, subjectName) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/asignar_materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'assign', teacherId, subjectId, subjectName })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/asignar_materias.php`, 'POST', { action: 'assign', teacherId, subjectId, subjectName });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al asignar materia:', error);
@@ -886,11 +746,7 @@ BD.asignarMateriaADocente = async function (teacherId, subjectId, subjectName) {
 // Método: Desasignar materia de docente
 BD.desasignarMateriaDeDocente = async function (assignmentId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/asignar_materias.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'unassign', assignmentId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/asignar_materias.php`, 'POST', { action: 'unassign', assignmentId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al desasignar materia:', error);
@@ -912,11 +768,7 @@ DB.unassignSubjectFromTeacher = (aId) => BD.desasignarMateriaDeDocente(aId);
 // Método: Dar de baja temporal a un usuario (conserva boleta)
 BD.bajaTemporal = async function (userId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/actualizar_usuario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'temporary_leave', userId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/actualizar_usuario.php`, 'POST', { action: 'temporary_leave', userId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al dar baja temporal:', error);
@@ -927,11 +779,7 @@ BD.bajaTemporal = async function (userId) {
 // Método: Reincorporar usuario de baja temporal
 BD.reincorporar = async function (userId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/actualizar_usuario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'reincorporate', userId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/actualizar_usuario.php`, 'POST', { action: 'reincorporate', userId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al reincorporar usuario:', error);
@@ -962,11 +810,7 @@ BD.obtenerTalleres = async function (level = null) {
 
 BD.crearTaller = async function (workshopData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/talleres.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', ...workshopData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/talleres.php`, 'POST', { action: 'create', ...workshopData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear taller:', error);
@@ -976,11 +820,7 @@ BD.crearTaller = async function (workshopData) {
 
 BD.toggleTaller = async function (workshopId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/talleres.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'toggle', workshopId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/talleres.php`, 'POST', { action: 'toggle', workshopId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al cambiar estado del taller:', error);
@@ -990,11 +830,7 @@ BD.toggleTaller = async function (workshopId) {
 
 BD.eliminarTaller = async function (workshopId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/talleres.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'delete', workshopId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/talleres.php`, 'POST', { action: 'delete', workshopId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar taller:', error);
@@ -1004,11 +840,7 @@ BD.eliminarTaller = async function (workshopId) {
 
 BD.verificarTaller = async function (workshopId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/talleres.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'verify', workshopId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/talleres.php`, 'POST', { action: 'verify', workshopId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al verificar taller:', error);
@@ -1040,11 +872,7 @@ BD.obtenerPreferenciasDocentes = async function () {
 
 BD.guardarPreferenciaDocente = async function (teacherId, preferences) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/preferencias_docentes.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'save', teacherId, ...preferences })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/preferencias_docentes.php`, 'POST', { action: 'save', teacherId, ...preferences });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al guardar preferencias:', error);
@@ -1054,11 +882,7 @@ BD.guardarPreferenciaDocente = async function (teacherId, preferences) {
 
 BD.establecerAntiguedad = async function (teacherId, seniority) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/preferencias_docentes.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'setSeniority', teacherId, seniority })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/preferencias_docentes.php`, 'POST', { action: 'setSeniority', teacherId, seniority });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al establecer antigüedad:', error);
@@ -1068,11 +892,7 @@ BD.establecerAntiguedad = async function (teacherId, seniority) {
 
 BD.asignacionAutomatica = async function (subjectId, subjectName) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/preferencias_docentes.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'autoAssign', subjectId, subjectName })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/preferencias_docentes.php`, 'POST', { action: 'autoAssign', subjectId, subjectName });
         return await respuesta.json();
     } catch (error) {
         console.error('Error en asignación automática:', error);
@@ -1103,11 +923,7 @@ BD.obtenerCalendario = async function () {
 
 BD.agregarDiaFestivo = async function (date, name, type = 'custom') {
     try {
-        const respuesta = await fetch(`${this.URL_API}/calendario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'addHoliday', date, name, type })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/calendario.php`, 'POST', { action: 'addHoliday', date, name, type });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al agregar día festivo:', error);
@@ -1117,11 +933,7 @@ BD.agregarDiaFestivo = async function (date, name, type = 'custom') {
 
 BD.eliminarDiaFestivo = async function (holidayId) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/calendario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'removeHoliday', holidayId })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/calendario.php`, 'POST', { action: 'removeHoliday', holidayId });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al eliminar día festivo:', error);
@@ -1131,11 +943,7 @@ BD.eliminarDiaFestivo = async function (holidayId) {
 
 BD.agregarPeriodo = async function (periodData) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/calendario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'addPeriod', ...periodData })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/calendario.php`, 'POST', { action: 'addPeriod', ...periodData });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al agregar período:', error);
@@ -1145,11 +953,7 @@ BD.agregarPeriodo = async function (periodData) {
 
 BD.importarCalendarioSEP = async function (year) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/calendario.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'importSEP', year })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/calendario.php`, 'POST', { action: 'importSEP', year });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al importar calendario SEP:', error);
@@ -1194,11 +998,7 @@ BD.obtenerLogs = async function (type = null, limit = 50) {
 
 BD.limpiarLogs = async function (type = null) {
     try {
-        const respuesta = await fetch(`${this.URL_API}/mantenimiento.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'clearLogs', type })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/mantenimiento.php`, 'POST', { action: 'clearLogs', type });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al limpiar logs:', error);
@@ -1208,11 +1008,7 @@ BD.limpiarLogs = async function (type = null) {
 
 BD.crearBackup = async function () {
     try {
-        const respuesta = await fetch(`${this.URL_API}/mantenimiento.php`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'backup' })
-        });
+        const respuesta = await enviarJSON(`${this.URL_API}/mantenimiento.php`, 'POST', { action: 'backup' });
         return await respuesta.json();
     } catch (error) {
         console.error('Error al crear backup:', error);
@@ -1237,4 +1033,3 @@ DB.getLogs = (type, limit) => BD.obtenerLogs(type, limit);
 DB.clearLogs = (type) => BD.limpiarLogs(type);
 DB.createBackup = () => BD.crearBackup();
 DB.healthCheck = () => BD.verificarSalud();
-

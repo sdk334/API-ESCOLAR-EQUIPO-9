@@ -11,7 +11,11 @@ header("Access-Control-Allow-Origin: *");
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // Crear instancia de la base de datos y retornar usuarios
     $bd = new BD();
-    echo json_encode($bd->obtenerUsuarios());
+    $usuarios = array_map(static function (array $usuario): array {
+        unset($usuario['password']);
+        return $usuario;
+    }, $bd->obtenerUsuarios());
+    echo json_encode($usuarios);
 } else {
     // Método no soportado, retornar arreglo vacío
     echo json_encode([]);
