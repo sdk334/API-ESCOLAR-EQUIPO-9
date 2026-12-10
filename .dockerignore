@@ -1,0 +1,14 @@
+.git
+data
+docs
+deploy
+scripts
+!deploy/php
+!deploy/php/**
+!deploy/nginx
+!deploy/nginx/**
+api/debug_log.txt
+.env
+.env.*
+
+!docs/openapi.json

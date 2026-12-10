@@ -1,206 +1,58 @@
-# SchoolHub — Sistema de Gestión Escolar Integral (Equipo 9)
+# SchoolHub · Equipo 9
 
-**[Abrir demo de SchoolHub](https://sdk334.github.io/portfolio-demos/schoolhub/)**
+Desarrollamos SchoolHub como proyecto integrador de Sistemas Distribuidos para el grupo 7CV1 de ESCOM-IPN. El panel permite administrar alumnos, grupos y materias, registrar asistencias y calificaciones, y consultar la información que le corresponde a cada usuario según su rol.
 
-Proyecto académico del Equipo 9. La demo reproduce el CRUD de alumnos con datos ficticios en el navegador. Puedes dar de alta una boleta, buscarla, cambiar el grupo y eliminar el registro.
+Partimos de la aplicación que ya teníamos en PHP. La API y los datos dependían de una sola instancia y de un archivo JSON. Conservamos el panel y dividimos la API en cuatro servicios. Identidad se encarga del acceso y las cuentas. Catálogo maneja la organización escolar, Expedientes lleva el seguimiento académico y Operaciones reúne el mantenimiento y las notificaciones. Usamos PostgreSQL para que las réplicas trabajen con los mismos datos. Un gateway NGINX sirve el panel y dirige cada petición al servicio correspondiente.
 
-Para explorar la aplicación completa, instala PHP 7.4 o posterior y ejecuta `php -S localhost:8000` desde la raíz. Abre `http://localhost:8000` y usa una cuenta de prueba indicada abajo. El prototipo PHP y su almacenamiento JSON están pensados para ejecución local con datos de ejemplo.
+## Cómo levantar la demo en Kubernetes
 
----
+Corrimos la demo en un clúster local de k3d con dos nodos. Así pudimos comprobar el funcionamiento de Kubernetes con **0.00 MXN en cargos de nube**. En Google Cloud dejamos la facturación deshabilitada para el proyecto `schoolhub-equipo9-sdk334` y documentamos la alerta de presupuesto de la cuenta. [Costos en pesos mexicanos y configuración de la alerta](docs/costos.md).
 
-## Descripción
+En Windows usamos Docker Desktop con contenedores Linux, PowerShell, `kubectl`, `k3d`, Node.js 20 o posterior y OpenSSL. Este ejemplo usa la instalación habitual de Git para Windows para encontrar OpenSSL. Ejecuta el siguiente bloque desde la raíz del repositorio.
 
-**SchoolHub** es una plataforma web de gestión escolar diseñada para centralizar y optimizar la administración de instituciones educativas desde nivel Kínder hasta Universidad. Permite administrar alumnos, docentes, grupos, materias, calificaciones, asistencias y más, todo desde una interfaz moderna y responsiva.
-
-El identificador único del alumno (boleta) persiste a lo largo de toda su trayectoria escolar, garantizando la integridad del expediente digital sin importar los cambios de nivel o área.
-
----
-
-## Tecnologías Utilizadas
-
-| Capa | Tecnología |
-|------|------------|
-| Frontend | HTML5, CSS3, JavaScript (67%) |
-| Backend | PHP 7.4+ (28%) |
-| Base de Datos | JSON (`data/database.json`) / MySQL opcional vía phpMyAdmin |
-| Servidor | XAMPP (Apache + MySQL) |
-| Estilos | CSS personalizado (3.7%) |
-
----
-
-## Estructura del Proyecto
-
-```
-API-ESCOLAR-EQUIPO-9/
-├── api/                  # Scripts PHP (endpoints y lógica del servidor)
-│   ├── actualizar_perfil.php
-│   ├── actualizar_usuario.php
-│   ├── alternar_inscripcion.php
-│   ├── asignar_materias.php
-│   ├── asistencias.php
-│   ├── calendario.php
-│   ├── crear_usuario.php
-│   ├── faltas.php
-│   ├── grupos.php
-│   ├── guardar_calificaciones.php
-│   ├── horarios.php
-│   ├── incidencias.php
-│   ├── iniciar_sesion.php
-│   ├── inscripciones.php
-│   ├── manejador_bd.php
-│   ├── mantenimiento.php
-│   ├── materias.php
-│   ├── notificaciones.php
-│   ├── obtener_calificaciones.php
-│   ├── obtener_configuracion.php
-│   ├── obtener_usuarios.php
-│   ├── preferencias_docentes.php
-│   ├── recuperar_contrasena.php
-│   ├── solicitudes_justificacion.php
-│   └── talleres.php
-├── css/
-│   └── style.css         # Hoja de estilos del sistema
-├── data/
-│   ├── backup_2026-01-09_23-47-42.json
-│   └── database.json     # Base de datos en formato JSON
-├── js/
-│   ├── app.js            # Lógica principal de la aplicación y vistas
-│   ├── auth.js           # Manejo de sesiones y autenticación
-│   ├── db.js             # Capa de datos en cliente
-│   └── script.js         # Interacciones generales
-├── index.html            # Punto de entrada / interfaz de usuario
-├── manual de usuario.pdf # Manual de usuario detallado con capturas
-└── README.md             # Documentación del proyecto
+```powershell
+./scripts/local.ps1 -OpenSsl 'C:/Program Files/Git/usr/bin/openssl.exe'
+$state = Join-Path $env:LOCALAPPDATA 'SchoolHub/Demo'
+kubectl --kubeconfig "$state/kubeconfig" -n schoolhub port-forward svc/gateway 8443:8443
 ```
 
----
+Deja abierta esa consola y entra en [https://localhost:8443](https://localhost:8443). El certificado que genera el script para esta demo está en `$state/gateway.crt`.
 
-## Funcionalidades Principales
+Preparamos las cuentas ficticias `admin`, `docente`, `alumno`, `alumno2` y `tutor` para recorrer los distintos menús. El script genera su contraseña y la guarda en `$state/demo-login`.
 
-### Roles del Sistema
+## Cómo comprobamos que funciona
 
-El sistema cuenta con cuatro tipos de usuario, cada uno con permisos específicos:
+Primero revisamos que los dos nodos estuvieran en `Ready` y que las réplicas de los servicios estuvieran disponibles. Después entramos como `admin` y abrimos **Mantenimiento → Health Check**. El botón ejecuta una consulta de solo lectura en PostgreSQL. En la demo vimos el mensaje **«Sistema saludable · PostgreSQL disponible»** y confirmamos la respuesta en las dos réplicas de Operaciones. La captura está en la página 25 del [reporte final](output/pdf/SchoolHub-Reporte-Final.pdf).
 
-- **Administrador** — Control total del sistema.
-- **Docente** — Gestión de grupos, asistencia y calificaciones.
-- **Alumno** — Consulta de información e inscripción de materias (nivel universitario).
-- **Padre / Tutor** — Monitoreo de calificaciones e incidencias.
+Con el reenvío de puerto activo, abre otra consola en la raíz del repositorio y ejecuta el siguiente bloque.
 
----
+```powershell
+$state = Join-Path $env:LOCALAPPDATA 'SchoolHub/Demo'
+kubectl --kubeconfig "$state/kubeconfig" get nodes
+kubectl --kubeconfig "$state/kubeconfig" -n schoolhub get deploy,pods,hpa
+kubectl --kubeconfig "$state/kubeconfig" -n schoolhub top pods
+kubectl --kubeconfig "$state/kubeconfig" -n schoolhub logs -l app=gateway --tail=10
 
-### Módulo Administrador
-
-- **Gestión de Usuarios (CRUD):** Alta, edición, consulta y baja de Alumnos, Docentes y Tutores. Las cuentas eliminadas son permanentes; se recomienda suspender para conservar historial.
-- **Infraestructura Académica:** Catálogo de materias por nivel (con 7 créditos por defecto), talleres y optativas para Secundaria y Preparatoria.
-- **Gestión de Grupos:** Creación de grupos con nivel, grado, sección, turno (Matutino/Vespertino) y docente titular.
-- **Horarios:** Generación de horarios de 07:00 a 14:30, con clases de 90 minutos y descanso de 30 min tras cada dos materias; sin traslapes.
-- **Seguridad:** Desbloqueo manual de cuentas bloqueadas (tras 3 intentos fallidos) y restablecimiento de contraseñas.
-- **Reportes PDF:** Boletas por periodo, listas de asistencia e incidencias/sanciones.
-- **Justificantes:** Revisión y aprobación de solicitudes de ausencias enviadas por alumnos.
-
-### Módulo Docente
-
-- Registro diario de asistencia por grupo.
-- Captura de calificaciones por periodos (P1, P2, P3).
-- En Kínder y Primaria: cada grupo tiene un único docente titular.
-
-### Módulo Alumno
-
-- Autogestión de inscripción a materias (alumnos universitarios desde 2° semestre): entre 4 y 8 materias con validación de créditos en tiempo real.
-- Envío de justificantes de ausencia.
-- El sistema bloquea la reinscripción a materias recursadas más de una vez.
-
-### Módulo Padre / Tutor
-
-- Consulta de calificaciones e incidencias del alumno.
-- Los permisos de edición del tutor se revocan automáticamente cuando el alumno cumple 18 años o ingresa a Universidad.
-
----
-
-## Seguridad
-
-- Autenticación mediante Boleta (alumno) o Número de Empleado (docente/administrativo) + contraseña.
-- **Sesión única:** el sistema bloquea el acceso desde un segundo dispositivo si ya hay una sesión activa.
-- **Cierre automático** tras 3–5 minutos de inactividad.
-- **Política de contraseñas:** mínimo 9 caracteres, con mayúscula, minúscula, número y carácter especial.
-- Cuenta de administrador principal protegida: no puede ser eliminada ni suspendida desde la interfaz.
-- Cumplimiento con lineamientos LFPDPPP.
-
----
-
-## Instalación y Configuración
-
-### Requisitos Previos
-
-- Sistema Operativo: Windows 10/11, macOS o Linux
-- **XAMPP** (recomendado) con Apache y MySQL activos
-- PHP 7.4 o superior
-- Navegador: Chrome 90+, Firefox 88+ o Edge 90+
-
-### Pasos de Instalación
-
-**1. Instalar XAMPP**
-
-Descarga e instala XAMPP desde [apachefriends.org](https://www.apachefriends.org/). Inicia los servicios de **Apache** y **MySQL** desde el panel de control.
-
-**2. Clonar el repositorio**
-
-```bash
-git clone https://github.com/sdk334/API-ESCOLAR-EQUIPO-9.git
+$env:NODE_EXTRA_CA_CERTS = "$state/gateway.crt"
+$env:SCHOOLHUB_EVIDENCE = "$PWD/docs/evidencia-local.json"
+node scripts/verificar.mjs
 ```
 
-**3. Copiar archivos al servidor**
+Con el script de verificación probamos el inicio de sesión por rol, los permisos para consultar expedientes y el Health Check. También probamos el alta y la baja de un alumno temporal, la actualización de una calificación y la lectura con varias solicitudes al mismo tiempo. Durante la prueba de carga, el script elimina un pod de Catálogo y comprueba que Kubernetes lo sustituya. Ejecuta esta prueba en el clúster de demostración.
 
-Copia la carpeta del proyecto a:
+## Cómo trabajar con la versión PHP
 
-```
-C:\xampp\htdocs\API-ESCOLAR-EQUIPO-9\      # Windows
-/opt/lampp/htdocs/API-ESCOLAR-EQUIPO-9/    # Linux
-```
+Dejamos una opción para modificar el panel y probar la API con PHP 8.1 o posterior y soporte para Argon2id. Desde la raíz del repositorio, ejecuta el siguiente comando y abre [http://localhost:8000](http://localhost:8000).
 
-**4. Permisos de escritura** (Linux/Mac)
-
-```bash
-chmod 777 data/database.json
+```sh
+php -S localhost:8000 -t . deploy/php/local-router.php
 ```
 
-**5. Configurar base de datos MySQL (opcional)**
+Esta versión requiere un archivo de demostración en `data/database.json`. Cuando una cuenta con contraseña antigua inicia sesión correctamente por primera vez, la aplicación actualiza el hash a Argon2id. Para probar el proyecto con los archivos de la entrega, usa la demo de Kubernetes. El despliegue genera sus propias cuentas y carga los datos ficticios en PostgreSQL.
 
-Si el proyecto usa MySQL en lugar del JSON:
+## Documentación y entregables
 
-1. Abre `http://localhost/phpmyadmin`
-2. Crea la base de datos: `schoolhub_db`
-3. Importa el archivo `.sql` incluido en el paquete (si existe)
-4. Verifica la configuración de conexión en `api/manejador_bd.php`
-
-**6. Acceder al sistema**
-
-Abre tu navegador y visita:
-
-```
-http://localhost/API-ESCOLAR-EQUIPO-9
-```
-
-Deberías ver la pantalla de inicio de sesión.
-
----
-
-## Credenciales de Prueba
-
-| Rol | Usuario | Contraseña |
-|-----|---------|------------|
-| Administrador | `admin` o `E100001` | (definida en `data/database.json`) |
-
-> Si el sistema redirige al Dashboard tras el login, la instalación fue exitosa.
-
----
-
-## Solución de Problemas
-
-| Error | Causa probable | Solución |
-|-------|----------------|----------|
-| Error 404 | Nombre de carpeta incorrecto en `htdocs` | Verifica que la URL coincida exactamente con el nombre de la carpeta |
-| No guarda datos / Error de API | Sin permisos de escritura en `data/` | Asigna permisos de escritura a `data/database.json` |
-| Error de PHP | Librería o extensión faltante | Revisa `Apache > Logs > error.log` en el panel de XAMPP |
-
----
+- El [contrato OpenAPI](docs/openapi.json) describe `POST /api/iniciar_sesion.php` y los recursos `/api/v1/alumnos`, `/api/v1/grupos` y `/api/v1/calificaciones`.
+- En la [guía de Google Cloud](docs/gcp.md) explicamos nuestra propuesta con Cloud Run para la fase de contenedores y GKE para el despliegue final.
+- En el [reporte final](output/pdf/SchoolHub-Reporte-Final.pdf) reunimos los resultados por fase y las capturas del clúster y del panel. También están disponibles la [evidencia de las pruebas locales](docs/evidencia-local.json) y la [verificación de seguridad](docs/evidencia-seguridad.md).
+- La [propuesta inicial](output/pdf/SchoolHub-Propuesta.pdf), la [arquitectura por fase](docs/arquitectura.md) y la [bitácora](docs/bitacora.md) muestran cómo fuimos desarrollando el proyecto. El [guion](docs/exposicion.md) y el [PowerPoint editable](output/pptx/SchoolHub-Exposicion.pptx) acompañan la exposición.

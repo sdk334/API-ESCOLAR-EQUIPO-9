@@ -1,14 +1,14 @@
 <?php
 
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('actualizar_usuario');
+
 // Endpoint para actualizar o eliminar usuarios
 
 header('Content-Type: application/json');
 require_once 'manejador_bd.php';
 
 // Permitir solicitudes CORS
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Methods: POST, DELETE, OPTIONS");
 
 // Manejar solicitudes OPTIONS (preflight CORS)
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {

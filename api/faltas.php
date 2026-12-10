@@ -1,20 +1,22 @@
 <?php
 
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('faltas');
+
 // Endpoint para gestionar inasistencias
 
 header('Content-Type: application/json');
 require_once 'manejador_bd.php';
 
 // Permitir solicitudes CORS
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type");
 
 // Crear instancia de la base de datos
 $bd = new BD();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // GET: Obtener lista de inasistencias
-    echo json_encode($bd->obtenerInasistencias());
+    $datos = $bd->obtenerDatos();
+    echo json_encode(registrosVisibles($datos['absences'] ?? [], $actor, $datos));
 
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // POST: Justificar una inasistencia

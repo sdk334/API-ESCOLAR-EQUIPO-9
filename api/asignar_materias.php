@@ -1,32 +1,26 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('asignar_materias');
 /**
  * API: Asignación de Materias a Docentes (RF-5)
  * Permite asignar/desasignar materias a docentes y validar carga mínima (RN-1)
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 $dbPath = __DIR__ . '/../data/database.json';
 
 // Leer base de datos
 function leerBD()
 {
-    global $dbPath;
-    if (!file_exists($dbPath)) {
-        return ['users' => [], 'subjects' => [], 'teacherSubjects' => []];
-    }
-    $content = file_get_contents($dbPath);
-    return json_decode($content, true) ?: ['users' => [], 'subjects' => [], 'teacherSubjects' => []];
+    return (new BD())->obtenerDatos();
 }
 
 // Guardar base de datos
 function guardarBD($data)
 {
-    global $dbPath;
-    file_put_contents($dbPath, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 // Obtener carga docente (RN-1: mínimo 4 materias)

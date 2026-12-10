@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('notificaciones');
 /**
  * API Endpoint para Sistema de Notificaciones (RF-13)
  * Gestión de notificaciones del sistema
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,16 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function readDB($path)
 {
-    if (!file_exists($path)) {
-        return ['notifications' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true);
+    return (new BD())->obtenerDatos();
 }
 
 function writeDB($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -41,8 +37,8 @@ switch ($method) {
         $notifications = $db['notifications'];
 
         // Filtrar por usuario
-        if (isset($_GET['userId'])) {
-            $userId = $_GET['userId'];
+        if ($actor['role'] !== 'admin' || isset($_GET['userId'])) {
+            $userId = $actor['role'] === 'admin' ? $_GET['userId'] : $actor['id'];
             $notifications = array_filter($notifications, function ($n) use ($userId) {
                 return $n['userId'] === $userId || $n['userId'] === 'all';
             });
@@ -102,6 +98,7 @@ switch ($method) {
                 $found = false;
                 foreach ($db['notifications'] as &$notification) {
                     if ($notification['id'] === $input['notificationId']) {
+                        exigir($actor['role'] === 'admin' || $notification['userId'] === $actor['id']);
                         $notification['read'] = true;
                         $notification['readAt'] = date('Y-m-d H:i:s');
                         $found = true;
@@ -124,7 +121,7 @@ switch ($method) {
                 }
 
                 foreach ($db['notifications'] as &$notification) {
-                    if ($notification['userId'] === $input['userId'] || $notification['userId'] === 'all') {
+                    if ($notification['userId'] === $input['userId'] || ($actor['role'] === 'admin' && $notification['userId'] === 'all')) {
                         $notification['read'] = true;
                         $notification['readAt'] = date('Y-m-d H:i:s');
                     }

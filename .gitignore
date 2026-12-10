@@ -6,3 +6,10 @@ desktop.ini
 # IDE files
 .vscode/
 .idea/
+
+# Datos y registros de ejecución local
+/api/debug_log.txt
+/data/*.json
+
+# Paquete de entrega generado
+/output/entrega/*.zip

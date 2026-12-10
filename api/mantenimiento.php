@@ -1,35 +1,29 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('mantenimiento');
 /**
  * API: Mantenimiento del Sistema (RN-1 Admin)
  * Panel de logs, estado de servicios y alertas
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
 $dbPath = __DIR__ . '/../data/database.json';
-$logPath = __DIR__ . '/debug_log.txt';
+$logPath = (getenv('APP_BACKUP_DIR') ?: sys_get_temp_dir()) . '/schoolhub-debug.log';
 
 function leerBD()
 {
-    global $dbPath;
-    if (!file_exists($dbPath)) {
-        return ['systemLogs' => []];
-    }
-    $content = file_get_contents($dbPath);
-    return json_decode($content, true) ?: ['systemLogs' => []];
+    return (new BD())->obtenerDatos();
 }
 
 function guardarBD($data)
 {
-    global $dbPath;
-    file_put_contents($dbPath, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 function agregarLog($type, $message, $details = null)
@@ -61,6 +55,36 @@ function agregarLog($type, $message, $details = null)
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'GET' && ($_GET['action'] ?? '') === 'health') {
+    $usaPostgreSQL = BD::distribuida();
+    $database = false;
+    if ($usaPostgreSQL) {
+        try {
+            BD::comprobarPostgreSQL();
+            $database = true;
+        } catch (PDOException $error) {
+            error_log('Health Check de PostgreSQL falló (SQLSTATE ' . $error->getCode() . ')');
+        }
+    } else {
+        $database = is_file($dbPath) && is_readable($dbPath) && is_writable($dbPath);
+    }
+
+    $checks = [
+        'database' => $database,
+        'backupDir' => is_writable(dirname($logPath)),
+        'php' => version_compare(PHP_VERSION, '7.0.0', '>='),
+        'json' => function_exists('json_encode')
+    ];
+    echo json_encode([
+        'success' => true,
+        'healthy' => !in_array(false, $checks, true),
+        'databaseEngine' => $usaPostgreSQL ? 'PostgreSQL' : 'JSON local',
+        'checks' => $checks
+    ]);
+    return;
+}
+
 $db = leerBD();
 
 if (!isset($db['systemLogs'])) {
@@ -74,7 +98,7 @@ switch ($method) {
         switch ($action) {
             case 'status':
                 // Estado general del sistema
-                $dbSize = file_exists($dbPath) ? filesize($dbPath) : 0;
+                $dbSize = strlen(json_encode($db));
                 $logSize = file_exists($logPath) ? filesize($logPath) : 0;
 
                 // Contar registros
@@ -99,9 +123,9 @@ switch ($method) {
                         'serverTime' => date('Y-m-d H:i:s'),
                         'phpVersion' => phpversion(),
                         'database' => [
-                            'path' => $dbPath,
+                            'path' => BD::distribuida() ? 'PostgreSQL' : 'JSON local',
                             'size' => round($dbSize / 1024, 2) . ' KB',
-                            'writable' => is_writable($dbPath)
+                            'writable' => (BD::distribuida() || is_writable($dbPath))
                         ],
                         'statistics' => [
                             'totalUsers' => $userCount,
@@ -151,24 +175,6 @@ switch ($method) {
                 } else {
                     echo json_encode(['success' => true, 'data' => 'No hay logs de debug']);
                 }
-                break;
-
-            case 'health':
-                // Health check rápido
-                $checks = [
-                    'database' => file_exists($dbPath) && is_writable($dbPath),
-                    'apiFolder' => is_writable(__DIR__),
-                    'php' => version_compare(PHP_VERSION, '7.0.0', '>='),
-                    'json' => function_exists('json_encode')
-                ];
-
-                $allOk = !in_array(false, $checks, true);
-
-                echo json_encode([
-                    'success' => true,
-                    'healthy' => $allOk,
-                    'checks' => $checks
-                ]);
                 break;
 
             default:
@@ -223,8 +229,9 @@ switch ($method) {
 
             case 'backup':
                 // Crear backup de la base de datos
-                $backupPath = __DIR__ . '/../data/backup_' . date('Y-m-d_H-i-s') . '.json';
-                if (copy($dbPath, $backupPath)) {
+                $backupPath = (getenv('APP_BACKUP_DIR') ?: sys_get_temp_dir()) . '/schoolhub-backup_' . bin2hex(random_bytes(8)) . '.json';
+                if (file_put_contents($backupPath, json_encode($db, JSON_THROW_ON_ERROR), LOCK_EX) !== false) {
+                    chmod($backupPath, 0600);
                     agregarLog('info', 'Backup creado', ['path' => $backupPath]);
                     echo json_encode([
                         'success' => true,

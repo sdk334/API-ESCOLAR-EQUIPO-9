@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('asistencias');
 /**
  * API Endpoint para Registro de Asistencia (RF-5)
  * Gestión de asistencia diaria de alumnos
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,16 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function readDB($path)
 {
-    if (!file_exists($path)) {
-        return ['attendance' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true);
+    return (new BD())->obtenerDatos();
 }
 
 function writeDB($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -38,7 +34,7 @@ if (!isset($db['attendance'])) {
 
 switch ($method) {
     case 'GET':
-        $attendance = $db['attendance'];
+        $attendance = registrosVisibles($db['attendance'], $actor, $db);
 
         // Filtrar por fecha
         if (isset($_GET['date'])) {
@@ -93,7 +89,7 @@ switch ($method) {
 
                 $date = $input['date'];
                 $groupId = $input['groupId'];
-                $teacherId = $input['teacherId'] ?? '';
+                $teacherId = $actor['role'] === 'docente' ? $actor['id'] : ($input['teacherId'] ?? '');
                 $records = $input['records']; // Array de {studentId, studentName, status, notes}
 
                 // Eliminar registros anteriores del mismo grupo y fecha

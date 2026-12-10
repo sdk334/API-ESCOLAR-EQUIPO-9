@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('preferencias_docentes');
 /**
  * API: Preferencias Docentes y Asignación Automática (RN-2, RN-3)
  * Gestiona preferencias de docentes y asignación por antigüedad
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,18 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function leerBD()
 {
-    global $dbPath;
-    if (!file_exists($dbPath)) {
-        return ['users' => [], 'teacherPreferences' => []];
-    }
-    $content = file_get_contents($dbPath);
-    return json_decode($content, true) ?: ['users' => [], 'teacherPreferences' => []];
+    return (new BD())->obtenerDatos();
 }
 
 function guardarBD($data)
 {
-    global $dbPath;
-    file_put_contents($dbPath, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];

@@ -1,0 +1,50 @@
+log_format schoolhub escape=json '{"status":$status,"method":"$request_method","path":"$uri","duration_seconds":$request_time,"service":"$upstream_http_x_schoolhub_service","instance":"$upstream_http_x_schoolhub_instance"}';
+
+map $uri $schoolhub_backend {
+    default "";
+    ~^/api/(iniciar_sesion|sesion_actual|recuperar_contrasena|obtener_usuarios|crear_usuario|actualizar_usuario|actualizar_perfil)\.php$ ${IDENTIDAD_UPSTREAM};
+    ~^/api/(grupos|materias|horarios|talleres|asignar_materias|preferencias_docentes|calendario|obtener_configuracion|alternar_inscripcion)\.php$ ${CATALOGO_UPSTREAM};
+    ~^/api/(obtener_calificaciones|guardar_calificaciones|asistencias|faltas|incidencias|inscripciones|solicitudes_justificacion)\.php$ ${EXPEDIENTES_UPSTREAM};
+    ~^/api/(mantenimiento|notificaciones)\.php$ ${OPERACIONES_UPSTREAM};
+    /api/v1/alumnos ${IDENTIDAD_UPSTREAM};
+    /api/v1/grupos ${CATALOGO_UPSTREAM};
+    /api/v1/calificaciones ${EXPEDIENTES_UPSTREAM};
+    /readyz ${CATALOGO_UPSTREAM};
+}
+
+server {
+    listen 8080;
+    include /etc/schoolhub-tls/*.conf;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    access_log /dev/stdout schoolhub;
+    client_max_body_size 1m;
+
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js; script-src-attr 'none'; form-action 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+
+    location = /healthz {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"ok","service":"gateway"}';
+    }
+
+    location ~ ^/(api/|readyz$) {
+        if ($schoolhub_backend = "") { return 404; }
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /srv/schoolhub/router.php;
+        fastcgi_pass $schoolhub_backend;
+        fastcgi_connect_timeout 3s;
+        fastcgi_read_timeout 22s;
+        fastcgi_next_upstream off;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+

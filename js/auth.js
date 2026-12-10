@@ -1,7 +1,6 @@
 // Módulo de Autenticación
 // Maneja sesiones de usuario, login, logout y validación de contraseñas
 
-const CLAVE_SESION = 'schoolhub_session';
 const TIEMPO_EXPIRACION_MS = 5 * 60 * 1000; // 5 minutos (RN-28: 3-5 mins requeridos)
 const TIEMPO_ADVERTENCIA_MS = 30 * 1000; // 30 segundos antes de expirar
 
@@ -11,22 +10,22 @@ const Autenticacion = {
     temporizadorId: null,
     temporizadorAdvertenciaId: null,
     modalAdvertenciaVisible: false,
+    ultimaRenovacion: 0,
 
     // Inicializar: Verificar si existe sesión previa
-    iniciar() {
-        const sesionGuardada = localStorage.getItem(CLAVE_SESION);
-        if (sesionGuardada) {
-            const { user, timestamp } = JSON.parse(sesionGuardada);
-            // RNF-4: Verificar si la sesión ha expirado
-            if (Date.now() - timestamp < TIEMPO_EXPIRACION_MS) {
-                this.usuarioActual = user;
-                this.iniciarTemporizadorSesion();
-                return user;
-            } else {
-                this.cerrarSesion('Su sesión ha expirado por inactividad (RNF-4)');
-            }
+    async iniciar() {
+        localStorage.removeItem('schoolhub_session');
+        try {
+            const respuesta = await fetch('api/sesion_actual.php');
+            if (!respuesta.ok) return null;
+            const { user } = await respuesta.json();
+            this.usuarioActual = user;
+            this.ultimaRenovacion = Date.now();
+            this.iniciarTemporizadorSesion();
+            return user;
+        } catch {
+            return null;
         }
-        return null;
     },
 
     // Iniciar sesión (CU-001)
@@ -34,7 +33,7 @@ const Autenticacion = {
         const resultado = await DB.authenticate(identificador, contrasena);
         if (resultado.success) {
             this.usuarioActual = resultado.user;
-            this.guardarSesion();
+            this.ultimaRenovacion = Date.now();
             this.iniciarTemporizadorSesion();
             return { success: true, user: resultado.user };
         }
@@ -45,21 +44,13 @@ const Autenticacion = {
     cerrarSesion(motivo = null) {
         this.usuarioActual = null;
         if (this.temporizadorId) clearTimeout(this.temporizadorId);
-        localStorage.removeItem(CLAVE_SESION);
+        if (this.temporizadorAdvertenciaId) clearTimeout(this.temporizadorAdvertenciaId);
+        this.ocultarAdvertenciaSesion();
+        enviarJSON('api/sesion_actual.php?action=logout', 'POST', {}).catch(console.error);
 
         // Disparar evento para la interfaz de usuario
         const evento = new CustomEvent('auth:logout', { detail: { reason: motivo } });
         window.dispatchEvent(evento);
-    },
-
-    // Gestión de Sesión: Guardar sesión actual
-    guardarSesion() {
-        if (!this.usuarioActual) return;
-        const datosSesion = {
-            user: this.usuarioActual,
-            timestamp: Date.now()
-        };
-        localStorage.setItem(CLAVE_SESION, JSON.stringify(datosSesion));
     },
 
     // Iniciar temporizador de sesión
@@ -139,8 +130,16 @@ const Autenticacion = {
     // Reiniciar temporizador al detectar actividad
     reiniciarTemporizador() {
         if (!this.usuarioActual) return;
-        this.guardarSesion(); // Actualizar timestamp con actividad
-        this.iniciarTemporizadorSesion();
+        if (Date.now() - this.ultimaRenovacion < 15_000) return;
+        this.ultimaRenovacion = Date.now();
+        enviarJSON('api/sesion_actual.php', 'POST', {}).then(respuesta => {
+            if (!this.usuarioActual) return;
+            if (respuesta.status === 401) {
+                this.cerrarSesion('Tu sesión ha terminado');
+            } else if (respuesta.ok) {
+                this.iniciarTemporizadorSesion();
+            }
+        }).catch(console.error);
     },
 
     // RN-8: Validador de Complejidad de Contraseña

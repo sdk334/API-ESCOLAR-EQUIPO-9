@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('guardar_calificaciones');
 // api/save_grades.php
 // Endpoint para guardar calificaciones
 
@@ -6,8 +9,6 @@ header('Content-Type: application/json');
 require_once 'manejador_bd.php';
 
 // Permitir solicitudes CORS
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Leer datos de entrada
@@ -32,6 +33,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Procesar cada calificación nueva
     foreach ($entrada as $nuevaCalificacion) {
+        if (!is_array($nuevaCalificacion) || !is_string($nuevaCalificacion['studentId'] ?? null) ||
+            !is_string($nuevaCalificacion['subject'] ?? null) || $nuevaCalificacion['subject'] === '') {
+            responder(400, 'Cada calificación requiere alumno y materia');
+        }
+        foreach (['p1', 'p2', 'p3', 'average'] as $campo) {
+            $nota = $nuevaCalificacion[$campo] ?? null;
+            if ($nota !== null && $nota !== '' && (!is_numeric($nota) || $nota < 0 || $nota > 10)) {
+                responder(400, 'Cada calificación debe estar entre 0 y 10');
+            }
+            $nuevaCalificacion[$campo] = $nota;
+        }
         $encontrada = false;
 
         // Buscar si ya existe un registro para este estudiante y materia
@@ -50,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        unset($calificacionExistente);
         // Si no se encontró, agregar como nueva
         if (!$encontrada) {
             $calificaciones[] = $nuevaCalificacion;

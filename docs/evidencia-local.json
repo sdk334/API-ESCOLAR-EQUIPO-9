@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-12-10T05:41:05.347Z",
+  "location": "Kubernetes local (k3d)",
+  "route": "/api/v1/grupos",
+  "loadSeconds": 70,
+  "concurrency": 24,
+  "requests": 3027,
+  "ok": 3009,
+  "errors5xx": 18,
+  "transportErrors": 0,
+  "statusCounts": {
+    "200": 3009,
+    "502": 18
+  },
+  "availabilityPercent": 99.4054,
+  "p95Ms": 909.3,
+  "requestsPerSecond": 43.24,
+  "killedAtSeconds": 8.2,
+  "removedPod": "catalogo-85f7f476d6-dnmrt",
+  "instancesResponding": [
+    "catalogo-85f7f476d6-dnmrt",
+    "catalogo-85f7f476d6-lhgj9",
+    "catalogo-85f7f476d6-m8bq5",
+    "catalogo-85f7f476d6-qndxf",
+    "catalogo-85f7f476d6-t5hzs"
+  ],
+  "replicasAfter": 4,
+  "recovered": true,
+  "hpa": [
+    {
+      "seconds": 0.2,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 49
+    },
+    {
+      "seconds": 5.4,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 49
+    },
+    {
+      "seconds": 10.4,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 49
+    },
+    {
+      "seconds": 15.4,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 68
+    },
+    {
+      "seconds": 20.4,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 68
+    },
+    {
+      "seconds": 25.4,
+      "replicas": 2,
+      "desired": 2,
+      "cpuPercent": 68
+    },
+    {
+      "seconds": 30.4,
+      "replicas": 2,
+      "desired": 4,
+      "cpuPercent": 716
+    },
+    {
+      "seconds": 35.4,
+      "replicas": 2,
+      "desired": 4,
+      "cpuPercent": 716
+    },
+    {
+      "seconds": 40.4,
+      "replicas": 2,
+      "desired": 4,
+      "cpuPercent": 716
+    },
+    {
+      "seconds": 45.4,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 606
+    },
+    {
+      "seconds": 50.4,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 606
+    },
+    {
+      "seconds": 55.5,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 606
+    },
+    {
+      "seconds": 60.4,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 344
+    },
+    {
+      "seconds": 65.5,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 344
+    },
+    {
+      "seconds": 70.4,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 344
+    },
+    {
+      "seconds": 70.5,
+      "replicas": 4,
+      "desired": 4,
+      "cpuPercent": 344
+    }
+  ],
+  "functionalChecks": [
+    "Panel y OpenAPI disponibles. Los datos, logs y expedientes quedan protegidos.",
+    "Sesión segura, permisos por rol y visibilidad de expedientes comprobados.",
+    "Alta y baja de alumno, actualización de calificación y revocación de sesión."
+  ]
+}

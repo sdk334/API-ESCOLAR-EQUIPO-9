@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchoolHub · Exposición final</title>
+<style>
+  :root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; background: #103d3a; color: #f2fcf8; }
+  body { margin: 0; }
+  section { min-height: 100svh; box-sizing: border-box; padding: 9vh max(7vw, 24px); border-bottom: 2px solid #34756d; display: grid; align-content: center; gap: 1.5rem; }
+  section[hidden] { display: none; }
+  h1, h2, p, ul, figure { margin: 0; }
+  h1 { font-size: clamp(58px, 12vw, 160px); line-height: .95; letter-spacing: -.07em; }
+  h2 { font-size: clamp(34px, 6vw, 78px); letter-spacing: -.04em; line-height: 1; }
+  p, li { max-width: 33em; font-size: clamp(20px, 2.6vw, 37px); line-height: 1.3; }
+  small { color: #b9f1dc; font-size: clamp(15px, 1.4vw, 22px); font-weight: 600; }
+  strong { color: #9ef3ce; }
+  ul { padding-left: 1.15em; display: grid; gap: .55em; }
+  code { font-size: .85em; color: #bef4db; overflow-wrap: anywhere; }
+  .flow { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; max-width: none; font-size: clamp(17px, 2.05vw, 29px); }
+  .flow span { border: 1px solid #68b9a5; border-radius: .25rem; padding: .4em .6em; }
+  .evidence { padding-block: 5vh; gap: clamp(.65rem, 2vh, 1.25rem); }
+  .evidence h2 { font-size: clamp(30px, 4.9vw, 66px); }
+  .evidence figure { display: grid; gap: .65rem; }
+  .evidence img { display: block; max-width: 100%; max-height: 57svh; width: auto; height: auto; justify-self: start; border: 1px solid #68b9a5; border-radius: .25rem; }
+  .evidence .nodes { width: min(100%, 67rem); }
+  .evidence figcaption { font-size: clamp(16px, 1.65vw, 25px); line-height: 1.3; color: #e2f7ef; }
+  nav { position: fixed; bottom: 1rem; right: 1rem; display: flex; align-items: center; gap: .75rem; background: #103d3a; padding: .5rem; border-radius: .4rem; }
+  button { background: #ddf9ed; color: #103d3a; border: 0; border-radius: .25rem; font: inherit; padding: .5em 1em; }
+  button:disabled { opacity: .5; }
+  @page { size: 13.333in 7.5in; margin: 0; }
+  @media print {
+    section, section[hidden] { display: grid; min-height: 0; height: 7.5in; break-after: page; print-color-adjust: exact; }
+    section:last-of-type { break-after: auto; }
+    .evidence { padding-block: .34in; }
+    .evidence img { max-height: 4.8in; }
+    body { background: #103d3a; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<section>
+  <small>ESCOM-IPN · Sistemas Distribuidos · 7CV1</small>
+  <h1>SchoolHub</h1>
+  <p>Cómo llevamos nuestra API escolar de PHP a Kubernetes</p>
+  <p>Equipo 9 · Exposición final</p>
+</section>
+<section class="evidence">
+  <h2>El panel que conservamos</h2>
+  <figure>
+    <img src="capturas-schoolhub/admin-01-inicio.jpg" alt="Inicio de administración de SchoolHub con el menú de gestión escolar, los conteos y los periodos de inscripción">
+    <figcaption>Entramos como administración. Aquí consultamos los conteos de alumnos y docentes y el estado de los periodos de inscripción.</figcaption>
+  </figure>
+</section>
+<section>
+  <small>Fases 1 y 2</small>
+  <h2>De dónde partimos</h2>
+  <p>Nuestro panel ya funcionaba en PHP. Si dos peticiones guardaban a la vez, una podía sobrescribir los cambios de la otra en el JSON.</p>
+  <p>Propusimos <strong>Cloud Run</strong> para los contenedores, <strong>Cloud SQL</strong> para los datos y <strong>Firestore</strong> para las sesiones.</p>
+  <p>Nuestras metas mensuales fueron <strong>99.9 %</strong> de disponibilidad, <strong>p95 &lt; 300 ms</strong> y <strong>5xx &lt; 0.5 %</strong>.</p>
+</section>
+<section>
+  <small>Fases 3 y 4</small>
+  <h2>Cómo compartimos los datos</h2>
+  <p class="flow"><span>Cliente HTTPS</span> → <span>NGINX</span> → <span>Service</span> → <span>PHP-FPM</span> → <span>PostgreSQL</span></p>
+  <p>Repartimos las colecciones en cuatro particiones de PostgreSQL y guardamos los cambios dentro de transacciones.</p>
+  <p>Configuramos el HPA para ajustar Catálogo y Expedientes entre <strong>2 y 4 réplicas</strong>.</p>
+</section>
+<section>
+  <small>Fase 5</small>
+  <h2>Cómo protegimos el acceso</h2>
+  <ul>
+    <li>Guardamos las contraseñas con Argon2id y comprobamos el rol en la API.</li>
+    <li>Usamos TLS en el gateway y PostgreSQL, y limitamos el tráfico interno con NetworkPolicy.</li>
+    <li>Para GKE propusimos una identidad por servicio y credenciales en Secret Manager.</li>
+  </ul>
+</section>
+<section>
+  <small>Fases 6 y 7</small>
+  <h2>Así quedó nuestra API</h2>
+  <p><code>/api/v1/alumnos</code> · <code>/api/v1/grupos</code> · <code>/api/v1/calificaciones</code></p>
+  <p>Desplegamos Identidad, Catálogo, Expedientes y Operaciones por separado.</p>
+  <p>Documentamos las rutas en OpenAPI y usamos los registros del gateway y las métricas del HPA para observar el clúster.</p>
+</section>
+<section class="evidence">
+  <h2>Cómo revisamos PostgreSQL</h2>
+  <figure>
+    <img src="capturas-schoolhub/admin-16-health.jpg" alt="Pantalla de Mantenimiento con el aviso Sistema saludable · PostgreSQL disponible">
+    <figcaption>Desde Mantenimiento ejecutamos el <strong>Health Check</strong>. El panel confirmó que PostgreSQL estaba disponible.</figcaption>
+  </figure>
+</section>
+<section class="evidence">
+  <h2>Los nodos de nuestro clúster</h2>
+  <figure>
+    <img class="nodes" src="capturas-schoolhub/k8s-01-nodos.jpg" alt="Salida de kubectl get nodes con el nodo de control y el nodo de trabajo en estado Ready">
+    <figcaption>Con <code>kubectl get nodes</code> vimos los <strong>dos nodos en Ready</strong>.</figcaption>
+  </figure>
+</section>
+<section class="evidence">
+  <h2>Los pods que vimos en ejecución</h2>
+  <figure>
+    <img src="capturas-schoolhub/k8s-02-pods.jpg" alt="Salida de kubectl con once pods Running sin reinicios, el Job seed Completed y los dos HPA del espacio schoolhub">
+    <figcaption>Vimos <strong>11 pods en Running</strong> sin reinicios. El Job de inicialización terminó en <strong>Completed</strong>.</figcaption>
+  </figure>
+</section>
+<section>
+  <small>Demostración</small>
+  <h2>Qué vimos al retirar un pod</h2>
+  <ul>
+    <li>Verificamos permisos por rol y el Health Check contra PostgreSQL.</li>
+    <li>Enviamos lecturas a Catálogo durante <strong>70 s</strong> con 24 clientes y retiramos un pod.</li>
+    <li>Vimos que Kubernetes lo repuso y que Catálogo pasó de <strong>2 a 4 réplicas</strong>.</li>
+    <li>Registramos <strong>99.41 %</strong> de disponibilidad, <strong>909.3 ms</strong> de p95 y 18 respuestas HTTP 502.</li>
+  </ul>
+</section>
+<section>
+  <small>Cierre</small>
+  <h2>Cuánto gastamos y qué falta</h2>
+  <p>Corrimos la demo local con <strong>0.00 MXN</strong> en cargos de nube. Dejamos deshabilitada la facturación del proyecto y configuramos una alerta en la cuenta.</p>
+  <p>Estimamos <strong>1,675.59 MXN al mes</strong> para GKE y los demás servicios, con el crédito de administración y antes de cargos variables.</p>
+  <p>Comprobamos la recuperación de un pod. Queda pendiente medir un mes de operación y probar la recuperación de la base de datos.</p>
+</section>
+<nav aria-label="Controles de la presentación" hidden>
+  <button type="button" id="prev">Anterior</button>
+  <output id="counter" aria-live="polite"></output>
+  <button type="button" id="next">Siguiente</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  const nav = document.querySelector('nav');
+  const counter = document.querySelector('#counter');
+  const prev = document.querySelector('#prev');
+  const next = document.querySelector('#next');
+  let active = 0;
+  function show(index) {
+    active = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => { slide.hidden = i !== active; });
+    counter.textContent = (active + 1) + ' / ' + slides.length;
+    prev.disabled = active === 0;
+    next.disabled = active === slides.length - 1;
+    window.scrollTo(0, 0);
+  }
+  nav.hidden = false;
+  prev.addEventListener('click', () => show(active - 1));
+  next.addEventListener('click', () => show(active + 1));
+  document.addEventListener('keydown', event => {
+    if (['ArrowLeft', 'PageUp'].includes(event.key)) show(active - 1);
+    if (['ArrowRight', 'PageDown'].includes(event.key)) show(active + 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
+

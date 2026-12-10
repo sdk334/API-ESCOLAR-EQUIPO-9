@@ -1,11 +1,11 @@
 <?php
 
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('actualizar_perfil');
+
 // RF-9: Endpoint para que alumnos universitarios actualicen sus datos personales
 
 header('Content-Type: application/json');
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -39,8 +39,8 @@ $found = false;
 foreach ($datos['users'] as &$user) {
     if ($user['id'] === $userId) {
         // RF-9: Solo alumnos universitarios pueden modificar sus datos
-        if ($user['role'] !== 'alumno') {
-            echo json_encode(['success' => false, 'error' => 'Solo alumnos pueden modificar su perfil']);
+        if ($user['role'] !== 'alumno' || ($user['level'] ?? '') !== 'Universidad') {
+            echo json_encode(['success' => false, 'error' => 'Solo alumnos universitarios pueden modificar su perfil']);
             exit;
         }
 

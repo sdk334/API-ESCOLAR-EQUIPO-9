@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('inscripciones');
 /**
  * API Endpoint para Inscripciones Universitarias (RF-9, RF-10)
  * Gestión de inscripción y baja de materias
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,16 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function readDB($path)
 {
-    if (!file_exists($path)) {
-        return ['enrollments' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true);
+    return (new BD())->obtenerDatos();
 }
 
 function writeDB($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -38,7 +34,7 @@ if (!isset($db['enrollments'])) {
 
 switch ($method) {
     case 'GET':
-        $enrollments = $db['enrollments'];
+        $enrollments = registrosVisibles($db['enrollments'], $actor, $db);
 
         // Filtrar por estudiante
         if (isset($_GET['studentId'])) {
@@ -149,6 +145,7 @@ switch ($method) {
                 $found = false;
                 foreach ($db['enrollments'] as &$enrollment) {
                     if ($enrollment['id'] === $input['enrollmentId']) {
+                        exigir($actor['role'] === 'admin' || $enrollment['studentId'] === $actor['id']);
                         $enrollment['status'] = 'Baja';
                         $enrollment['droppedAt'] = date('Y-m-d H:i:s');
                         $enrollment['dropReason'] = $input['reason'] ?? '';

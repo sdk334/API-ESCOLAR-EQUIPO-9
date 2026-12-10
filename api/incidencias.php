@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('incidencias');
 /**
  * API de Gestión de Incidencias (RF-3, RF-7)
  * Endpoints para crear, listar y gestionar incidencias de conducta, retardos y faltas
  */
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 // Manejar preflight request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -20,17 +20,13 @@ $dbPath = __DIR__ . '/../data/database.json';
 // Función para leer la base de datos
 function readDatabase($path)
 {
-    if (!file_exists($path)) {
-        return ['incidencias' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true) ?: ['incidencias' => []];
+    return (new BD())->obtenerDatos();
 }
 
 // Función para escribir en la base de datos
 function writeDatabase($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 // Generar ID único para incidencia
@@ -42,7 +38,7 @@ function generateIncidentId()
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // Obtener incidencias
     $db = readDatabase($dbPath);
-    $incidencias = $db['incidencias'] ?? [];
+    $incidencias = registrosVisibles($db['incidencias'] ?? [], $actor, $db);
 
     // Filtrar por parámetros si existen
     if (isset($_GET['studentId'])) {
@@ -81,8 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'id' => generateIncidentId(),
                 'studentId' => $input['studentId'] ?? '',
                 'studentName' => $input['studentName'] ?? '',
-                'teacherId' => $input['teacherId'] ?? '',
-                'teacherName' => $input['teacherName'] ?? '',
+                'teacherId' => $actor['role'] === 'docente' ? $actor['id'] : ($input['teacherId'] ?? ''),
+                'teacherName' => $actor['role'] === 'docente' ? $actor['name'] : ($input['teacherName'] ?? ''),
                 'type' => $input['type'] ?? 'conducta', // conducta, retardo, falta
                 'description' => $input['description'] ?? '',
                 'date' => $input['date'] ?? date('Y-m-d'),

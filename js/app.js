@@ -24,9 +24,9 @@ const mainContainer = document.getElementById('main-container');
 const pageTitle = document.getElementById('page-title');
 
 // Inicializar Aplicación
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Verificar si existe una sesión activa
-    const user = Auth.init();
+    const user = await Auth.init();
     if (user) {
         renderDashboard(user);
     } else {
@@ -74,6 +74,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Manejador de Cierre de Sesión
     logoutBtn.addEventListener('click', () => {
         Auth.logout('Cierre de sesión manual');
+    });
+
+    mainContainer.addEventListener('click', event => {
+        const target = event.target.closest('button[data-open-view]');
+        if (target) renderContent(target.dataset.openView);
     });
 
     // Escuchar Eventos de Autenticación
@@ -361,6 +366,7 @@ async function renderUserList() {
     let html = `
         <div class="card">
             <h3>Usuarios Registrados</h3>
+            <button type="button" class="btn btn-secondary" id="issue-recovery-code">Emitir código de recuperación</button>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -482,6 +488,16 @@ async function renderUserList() {
     `;
 
     mainContainer.innerHTML = html;
+    document.getElementById('issue-recovery-code').addEventListener('click', async () => {
+        const email = prompt('Correo de la cuenta cuya identidad verificaste');
+        if (!email) return;
+        const result = await DB.requestPasswordRecovery(email.trim());
+        if (!result.success) {
+            showToast(result.error || 'No se pudo generar el código', 'error');
+            return;
+        }
+        prompt('Entrega este código por un canal privado. Expira en 15 minutos.', result.token);
+    });
 
     // Agregar eventos a botones de cambiar estatus
     document.querySelectorAll('.btn-toggle-status').forEach(btn => {
@@ -2608,7 +2624,7 @@ async function renderHomeDashboard() {
                         <i class="fa-solid fa-file-medical"></i> Solicitudes de Justificantes
                         ${solicitudesPendientes.length > 0 ? `<span style="background: var(--warning-color); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">${solicitudesPendientes.length} pendiente${solicitudesPendientes.length !== 1 ? 's' : ''}</span>` : ''}
                     </h3>
-                    <button class="btn btn-sm btn-primary" onclick="renderContent('absences')">
+                    <button class="btn btn-sm btn-primary" data-open-view="absences">
                         <i class="fa-solid fa-eye"></i> Ver Todas
                     </button>
                 </div>
@@ -2651,7 +2667,7 @@ async function renderHomeDashboard() {
             <div class="card">
                 <div class="flex justify-between items-center" style="margin-bottom: 1.5rem;">
                     <h3><i class="fa-solid fa-chalkboard-user"></i> Mis Grupos</h3>
-                    <button class="btn btn-secondary text-sm" onclick="renderContent('grades')">Capturar Calificaciones</button>
+                    <button class="btn btn-secondary text-sm" data-open-view="grades">Capturar Calificaciones</button>
                 </div>
                 
                 <div class="text-center text-muted p-4" style="background: var(--bg-soft); border-radius: 8px;">
@@ -2667,7 +2683,7 @@ async function renderHomeDashboard() {
             <div class="card">
                 <div class="flex justify-between items-center" style="margin-bottom: 1.5rem;">
                     <h3>Horario (Vista Rápida)</h3>
-                    <button class="btn btn-secondary text-sm" onclick="renderContent('schedule')">Ver Completo</button>
+                    <button class="btn btn-secondary text-sm" data-open-view="schedule">Ver Completo</button>
                 </div>
                 
                 <div class="text-center text-muted p-4" style="background: var(--bg-soft); border-radius: 8px;">
@@ -4261,25 +4277,8 @@ function showPasswordRecoveryModal() {
         <div class="modal-content" style="max-width: 450px;">
             <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-key"></i> Recuperar Contraseña</h3>
             
-            <div id="recovery-step-1">
-                <p class="text-muted" style="margin-bottom: 1.5rem;">Ingresa tu correo institucional para recibir un enlace de recuperación.</p>
-                <form id="recovery-email-form">
-                    <div class="input-group">
-                        <label class="input-label">Correo Electrónico</label>
-                        <input type="email" id="recovery-email" class="input-field" placeholder="usuario@schoolhub.edu.mx" required>
-                    </div>
-                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                        <button type="button" id="cancel-recovery" class="btn btn-secondary">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa-solid fa-paper-plane"></i> Enviar
-                        </button>
-                    </div>
-                </form>
-            </div>
-            
-            <div id="recovery-step-2" style="display: none;">
-                <p class="text-success" style="margin-bottom: 1rem;"><i class="fa-solid fa-check-circle"></i> Token generado</p>
-                <p class="text-muted" style="margin-bottom: 1rem;">Ingresa el token y tu nueva contraseña:</p>
+            <p class="text-muted">Pide un código a la administración escolar e ingrésalo aquí.</p>
+            <div>
                 <form id="recovery-reset-form">
                     <div class="input-group">
                         <label class="input-label">Token de Recuperación</label>
@@ -4306,31 +4305,7 @@ function showPasswordRecoveryModal() {
     `;
     document.body.appendChild(modal);
 
-    // Event: Cancel
-    document.getElementById('cancel-recovery').addEventListener('click', () => modal.remove());
-    document.getElementById('cancel-reset')?.addEventListener('click', () => modal.remove());
-
-    // Event: Request token
-    document.getElementById('recovery-email-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('recovery-email').value;
-        const btn = e.target.querySelector('button[type="submit"]');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
-
-        const result = await DB.requestPasswordRecovery(email);
-
-        if (result.success && result.token) {
-            // Mostrar step 2 con token pre-llenado para desarrollo
-            document.getElementById('recovery-step-1').style.display = 'none';
-            document.getElementById('recovery-step-2').style.display = 'block';
-            document.getElementById('recovery-token').value = result.token;
-            showToast('Token generado. Expira en 15 minutos.', 'success');
-        } else {
-            showToast(result.message || 'Revisa tu correo', 'info');
-            modal.remove();
-        }
-    });
+    document.getElementById('cancel-reset').addEventListener('click', () => modal.remove());
 
     // Event: Password input - validation visual
     document.getElementById('new-password')?.addEventListener('input', (e) => {
@@ -4477,11 +4452,6 @@ async function renderStudentProfile(user) {
     // Event: Change password
     document.getElementById('change-password-btn').addEventListener('click', () => {
         showPasswordRecoveryModal();
-        // Pre-fill email
-        setTimeout(() => {
-            const emailInput = document.getElementById('recovery-email');
-            if (emailInput) emailInput.value = user.email;
-        }, 100);
     });
 }
 
@@ -5502,7 +5472,7 @@ async function renderMaintenance() {
     document.getElementById('btn-health').addEventListener('click', async () => {
         const health = await DB.healthCheck();
         if (health.healthy) {
-            showToast('Sistema saludable ✓', 'success');
+            showToast(`Sistema saludable · ${health.databaseEngine} disponible`, 'success');
         } else {
             showToast('Se detectaron problemas en el sistema', 'warning');
         }

@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: schoolhub-seed
+  namespace: schoolhub
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app: seed
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 82
+        runAsGroup: 82
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seed
+          image: SCHOOLHUB_API_IMAGE
+          command: [php, /srv/schoolhub/seed.php]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: DB_HOST
+              value: SCHOOLHUB_DB_HOST
+            - name: DB_SSLMODE
+              value: require
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloud-seed
+                  key: owner
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloud-seed
+                  key: demo
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: seed-cloud
+  namespace: schoolhub
+spec:
+  podSelector:
+    matchLabels:
+      app: seed
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: SCHOOLHUB_DB_HOST/32
+      ports:
+        - protocol: TCP
+          port: 5432
+

@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('grupos');
 /**
  * API Endpoint para Gestión de Grupos (RF-2)
  * CRUD completo para grupos escolares
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,16 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function readDB($path)
 {
-    if (!file_exists($path)) {
-        return ['groups' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true);
+    return (new BD())->obtenerDatos();
 }
 
 function writeDB($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 function generateGroupId($groups)
@@ -89,7 +85,7 @@ switch ($method) {
 
     case 'POST':
         $input = json_decode(file_get_contents('php://input'), true);
-        $action = $input['action'] ?? 'create';
+        $action = ($schoolhubRecurso ?? null) === '/api/v1/grupos' ? 'create' : ($input['action'] ?? 'create');
 
         switch ($action) {
             case 'create':
@@ -115,6 +111,9 @@ switch ($method) {
                 $db['groups'][] = $newGroup;
                 writeDB($dbPath, $db);
 
+                if (($schoolhubRecurso ?? null) === '/api/v1/grupos') {
+                    http_response_code(201);
+                }
                 echo json_encode(['success' => true, 'group' => $newGroup]);
                 break;
 

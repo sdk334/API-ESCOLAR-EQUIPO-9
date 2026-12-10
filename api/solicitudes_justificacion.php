@@ -1,14 +1,14 @@
 <?php
 
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('solicitudes_justificacion');
+
 // Endpoint para gestionar solicitudes de justificantes de estudiantes
 
 header('Content-Type: application/json');
 require_once 'manejador_bd.php';
 
 // Permitir solicitudes CORS
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 
 // Manejar preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // GET: Obtener lista de solicitudes de justificantes
     $datos = $bd->obtenerDatos();
     $solicitudes = $datos['justificationRequests'] ?? [];
-    echo json_encode($solicitudes);
+    echo json_encode(registrosVisibles($solicitudes, $actor, $datos));
 
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $entrada = json_decode(file_get_contents('php://input'), true);

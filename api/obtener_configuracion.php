@@ -1,7 +1,9 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('obtener_configuracion');
 // Obtener configuración del sistema
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
 
 require_once 'manejador_bd.php';
 

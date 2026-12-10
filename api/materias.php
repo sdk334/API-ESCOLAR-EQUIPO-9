@@ -1,13 +1,13 @@
 <?php
+
+require_once __DIR__ . '/acceso.php';
+$actor = autorizar('materias');
 /**
  * API Endpoint para Gestión de Materias (RF-15)
  * CRUD completo para materias/asignaturas
  */
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -17,16 +17,12 @@ $dbPath = __DIR__ . '/../data/database.json';
 
 function readDB($path)
 {
-    if (!file_exists($path)) {
-        return ['subjects' => []];
-    }
-    $content = file_get_contents($path);
-    return json_decode($content, true);
+    return (new BD())->obtenerDatos();
 }
 
 function writeDB($path, $data)
 {
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    (new BD())->guardarDatos($data);
 }
 
 function generateSubjectId($subjects)
