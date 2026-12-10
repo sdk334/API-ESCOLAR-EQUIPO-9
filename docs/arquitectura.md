@@ -14,7 +14,7 @@ flowchart LR
     C --> M[Cloud Monitoring y Logging]
 ```
 
-GCP permite usar contenedores PHP como PaaS y bases administradas como DBaaS sobre nube pública. Cloud Run permite reducir instancias a cero durante inactividad. Se conserva como checkpoint F6. La entrega final usa GKE para cumplir el despliegue en Kubernetes.
+GCP permite usar contenedores PHP como PaaS y bases administradas como DBaaS sobre nube pública. Cloud Run permite reducir instancias a cero durante inactividad y quedó como opción de despliegue para el checkpoint F6. La arquitectura administrada propone GKE. Probamos los contenedores y presentamos la demo en Kubernetes local con k3d.
 
 ## F2 · SLO y presupuesto de error
 

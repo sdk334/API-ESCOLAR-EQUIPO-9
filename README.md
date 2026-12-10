@@ -22,7 +22,7 @@ Preparamos las cuentas ficticias `admin`, `docente`, `alumno`, `alumno2` y `tuto
 
 ## Cómo comprobamos que funciona
 
-Primero revisamos que los dos nodos estuvieran en `Ready` y que las réplicas de los servicios estuvieran disponibles. Después entramos como `admin` y abrimos **Mantenimiento → Health Check**. El botón ejecuta una consulta de solo lectura en PostgreSQL. En la demo vimos el mensaje **«Sistema saludable · PostgreSQL disponible»** y confirmamos la respuesta en las dos réplicas de Operaciones. La captura está en la página 25 del [reporte final](output/pdf/SchoolHub-Reporte-Final.pdf).
+Primero revisamos que los dos nodos estuvieran en `Ready` y que las réplicas de los servicios estuvieran disponibles. Después entramos como `admin` y abrimos **Mantenimiento → Health Check**. El botón ejecuta una consulta de solo lectura en PostgreSQL. En la demo vimos el mensaje **«Sistema saludable · PostgreSQL disponible»** y confirmamos la respuesta en las dos réplicas de Operaciones. La captura es la figura E.20 de los [anexos de evidencia](output/pdf/SchoolHub-Anexos-Evidencia.pdf).
 
 Con el reenvío de puerto activo, abre otra consola en la raíz del repositorio y ejecuta el siguiente bloque.
 
@@ -54,5 +54,5 @@ Esta versión requiere un archivo de demostración en `data/database.json`. Cuan
 
 - El [contrato OpenAPI](docs/openapi.json) describe `POST /api/iniciar_sesion.php` y los recursos `/api/v1/alumnos`, `/api/v1/grupos` y `/api/v1/calificaciones`.
 - En la [guía de Google Cloud](docs/gcp.md) explicamos nuestra propuesta con Cloud Run para la fase de contenedores y GKE para el despliegue final.
-- En el [reporte final](output/pdf/SchoolHub-Reporte-Final.pdf) reunimos los resultados por fase y las capturas del clúster y del panel. También están disponibles la [evidencia de las pruebas locales](docs/evidencia-local.json) y la [verificación de seguridad](docs/evidencia-seguridad.md).
+- En el [reporte final](output/pdf/SchoolHub-Reporte-Final.pdf) reunimos los resultados por fase. Las capturas del clúster y del panel están en los [anexos de evidencia](output/pdf/SchoolHub-Anexos-Evidencia.pdf). También están disponibles la [evidencia de las pruebas locales](docs/evidencia-local.json) y la [verificación de seguridad](docs/evidencia-seguridad.md).
 - La [propuesta inicial](output/pdf/SchoolHub-Propuesta.pdf), la [arquitectura por fase](docs/arquitectura.md) y la [bitácora](docs/bitacora.md) muestran cómo fuimos desarrollando el proyecto. El [guion](docs/exposicion.md) y el [PowerPoint editable](output/pptx/SchoolHub-Exposicion.pptx) acompañan la exposición.

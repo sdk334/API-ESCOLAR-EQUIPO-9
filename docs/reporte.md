@@ -13,6 +13,8 @@ En la Fase 1 elegimos Google Cloud. Propusimos Cloud Run para la fase de contene
 
 **Repositorio del proyecto.** Consulta el código y los entregables del Equipo 9 en la [rama de entrega de SchoolHub en GitHub](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/tree/codex/entrega-schoolhub).
 
+**Evidencias.** Las capturas de facturación, Kubernetes y SchoolHub están en los [anexos del reporte](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/blob/codex/entrega-schoolhub/output/pdf/SchoolHub-Anexos-Evidencia.pdf).
+
 **Contenido**
 
 1. Problema, usuarios y alcance
@@ -25,8 +27,6 @@ En la Fase 1 elegimos Google Cloud. Propusimos Cloud Run para la fase de contene
 8. Prueba de carga y recuperación
 9. Estimación y costos reales
 10. Conclusiones, uso de IA y contribuciones
-11. Anexos de configuración de Google Cloud
-12. Evidencia de Kubernetes y guía visual de SchoolHub
 
 <!-- page -->
 

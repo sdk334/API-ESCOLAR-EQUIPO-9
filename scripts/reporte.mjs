@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const output = process.argv[2];
-const sourceFile = process.argv[3] || 'docs/reporte.md';
+const annexes = process.argv[3] === '--anexos';
+const sourceFile = (annexes ? undefined : process.argv[3]) || 'docs/reporte.md';
 const report = sourceFile === 'docs/reporte.md';
 if (!output) throw Error('Uso: node scripts/reporte.mjs archivo.html');
 const evidenceFile = 'docs/evidencia-local.json';
@@ -57,10 +58,12 @@ function render(block) {
     return '<p>' + lines.map(inline).join('<br>') + '</p>';
 }
 const source = fs.readFileSync(sourceFile, 'utf8').replace('{{EVIDENCIA}}', evidenceText);
-const sections = source.split('<!-- page -->');
+const allSections = source.split('<!-- page -->');
+const firstAnnex = report ? allSections.findIndex(section => section.trimStart().startsWith('# Anexo A ·')) : -1;
+const sections = firstAnnex < 0 ? allSections : annexes ? allSections.slice(firstAnnex) : allSections.slice(0, firstAnnex);
 const pages = sections.map((s, i) => {
     const content = s.trim();
-    const pageClass = i === 0 && report ? 'cover' : content.startsWith('# Anexo E ·') ? 'app-evidence' : '';
+    const pageClass = i === 0 && report && !annexes ? 'cover' : content.startsWith('# Anexo E ·') ? 'app-evidence' : '';
     return '<section class="' + pageClass + '"' +
     '><header>ESCOM-IPN · 7CV1</header><main>' + content.split(/\r?\n\s*\r?\n/).map(render).join('') +
     '</main><footer><span>SchoolHub · Equipo 9</span><span>' + (i + 1) + ' / ' + sections.length + '</span></footer></section>';
@@ -82,6 +85,7 @@ figure{margin:0 0 14px;break-inside:avoid}figure img{display:block;max-width:100
 .app-evidence figure img{max-height:88mm}.app-evidence h1{font-size:23pt}.cover main{margin-top:20mm}.cover h1{font-size:43pt}.cover ol{columns:2}
 @media print{body{background:white}section{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
 fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, '<!doctype html><html lang="es"><meta charset="utf-8"><title>SchoolHub · Reporte final</title>' +
+const title = annexes ? 'SchoolHub · Anexos de evidencia' : 'SchoolHub · Reporte final';
+fs.writeFileSync(output, '<!doctype html><html lang="es"><meta charset="utf-8"><title>' + title + '</title>' +
     '<style>' + css + '</style><body>' + pages.join('') + '</body></html>');
 
