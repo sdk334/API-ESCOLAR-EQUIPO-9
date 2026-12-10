@@ -26,7 +26,7 @@ En la Fase 1 elegimos Google Cloud. Propusimos Cloud Run para la fase de contene
 7. Fase 7 · Microservicios y observabilidad
 8. Prueba de carga y recuperación
 9. Estimación y costos reales
-10. Conclusiones, uso de IA y contribuciones
+10. Conclusiones y contribuciones
 
 <!-- page -->
 
