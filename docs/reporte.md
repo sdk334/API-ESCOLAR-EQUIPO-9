@@ -1,4 +1,4 @@
-{{PORTADA Reporte final}}
+# Introducción
 
 Desarrollamos SchoolHub para administrar cuentas, grupos, materias y expedientes escolares. Partimos del panel que ya teníamos en PHP y dividimos la API en cuatro servicios que podemos desplegar por separado en Kubernetes. Pasamos los datos a PostgreSQL y usamos un gateway HTTPS para servir el panel y enviar cada petición al servicio que corresponde.
 

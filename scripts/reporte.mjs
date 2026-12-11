@@ -84,7 +84,9 @@ const pages = sections.map((s, i) => {
     const content = s.trim();
     let pageClass = '';
     if (i === 0 && content.startsWith('{{PORTADA ')) {
-        pageClass = annexes ? 'annex-cover' : report ? 'report-cover' : 'proposal';
+        pageClass = annexes ? 'annex-cover' : 'proposal';
+    } else if (i === 0 && report && !annexes) {
+        pageClass = 'report-intro';
     } else if (content.startsWith('# Anexo E ·')) {
         pageClass = 'app-evidence';
     }
@@ -114,9 +116,9 @@ figure{margin:0 0 14px;break-inside:avoid}figure img{display:block;max-width:100
 .institutional-cover h1{font-size:33pt;margin:0 0 5px}
 .institutional-cover>p{margin:0 0 4px}.institutional-cover .deliverable{font-size:15pt;font-weight:600;margin-bottom:7px}
 .institutional-cover .members{margin-top:8px}
-.report-cover ol{columns:2}
-.report-cover header,.annex-cover header,.proposal header{display:none}
-.report-cover,.proposal{padding-top:16mm}
+.report-intro ol{columns:2}
+.annex-cover header,.proposal header{display:none}
+.proposal{padding-top:16mm}
 .annex-cover main{margin-top:28mm}
 .annex-cover .institutions{grid-template-columns:95px 1fr 95px;margin-bottom:42px}
 .annex-cover .institutions img{height:95px}
