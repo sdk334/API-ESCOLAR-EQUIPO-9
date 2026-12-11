@@ -222,13 +222,13 @@ Vimos que Kubernetes repuso el pod que retiramos y que Catálogo siguió respond
 
 ## Contribuciones individuales
 
-Consolidamos la versión final y sus entregables en GitHub desde la cuenta sdk334. Presentamos la propuesta de arquitectura y la entrega final como trabajo del Equipo 9.
+Publicamos la entrega final en GitHub desde la cuenta sdk334. La propuesta de arquitectura y la entrega final fueron un trabajo conjunto del Equipo 9.
 
 | Integrante | Participación documentada |
 | --- | --- |
 | Paredes Martinez Jonathan Uriel | Carga inicial del prototipo escolar. El [commit b4ca335](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/commit/b4ca335) incorpora el panel y la API PHP. |
-| Maldonado Romero Daniel | Integrante del Equipo 9. El informe no cuenta con un registro verificable de sus tareas individuales. |
-| Rodriguez Flores Christopher Alejandro | Integrante del Equipo 9. El informe no cuenta con un registro verificable de sus tareas individuales. |
+| Maldonado Romero Daniel | Participó en el trabajo conjunto del Equipo 9. |
+| Rodriguez Flores Christopher Alejandro | Participó en el trabajo conjunto del Equipo 9. |
 
 **Material que consultamos.** Usamos la convocatoria y la rúbrica de ESCOM-IPN para el grupo 7CV1, nuestra presentación de Fase 1 y las guías de Google Cloud sobre GKE, Secret Manager, presupuestos y tarifas. La arquitectura, el procedimiento de despliegue y el contrato de la API están en el repositorio.
 
