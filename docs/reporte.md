@@ -4,9 +4,9 @@ Desarrollamos SchoolHub para administrar cuentas, grupos, materias y expedientes
 
 En la Fase 1 elegimos Google Cloud. Propusimos Cloud Run para la fase de contenedores y GKE para la arquitectura final, con Cloud SQL para los datos académicos y Firestore para las sesiones. Para la demostración corrimos los contenedores en Kubernetes local con PostgreSQL y Metrics Server.
 
-**Repositorio del proyecto.** Consulta el código y los entregables del Equipo 9 en la [rama de entrega de SchoolHub en GitHub](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/tree/codex/entrega-schoolhub).
+**Repositorio del proyecto.** Consulta el código y los entregables del Equipo 9 en el [repositorio de SchoolHub en GitHub](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9).
 
-**Evidencias.** Las capturas de facturación, Kubernetes y SchoolHub están en los [anexos del reporte](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/blob/codex/entrega-schoolhub/output/pdf/SchoolHub-Anexos-Evidencia.pdf).
+**Evidencias.** Las capturas de facturación, Kubernetes y SchoolHub están en los [anexos del reporte](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/blob/main/output/pdf/SchoolHub-Anexos-Evidencia.pdf).
 
 **Contenido**
 
