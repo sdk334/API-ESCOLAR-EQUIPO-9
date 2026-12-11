@@ -26,5 +26,5 @@ Se cambió la documentación financiera y el material de exposición a pesos mex
 
 ## Contribuciones individuales
 
-Ejecutar `git shortlog -sn --all` y `git log --all --stat` para revisar autores y cambios. Los dos nombres que figuran en el historial original son `jonathan uriel paredes martinez` y `sdk334`. El equipo debe validar la correspondencia con el padrón y registrar trabajo fuera de Git antes de entregar la coevaluación.
+Jonathan Uriel Paredes Martinez incorporó el prototipo escolar al repositorio en el commit `b4ca335`. La versión final y los entregables se consolidaron desde la cuenta `sdk334`. El reporte reúne el registro de participación del equipo.
 

@@ -1,11 +1,4 @@
-# SchoolHub
-
-## API escolar en Kubernetes
-
-**Proyecto integrador de Sistemas Distribuidos**
-ESCOM-IPN · Grupo 7CV1 · Equipo 9 · Semestre 27/1
-
-**Reporte final** · 9 de diciembre de 2026
+{{PORTADA Reporte final}}
 
 Desarrollamos SchoolHub para administrar cuentas, grupos, materias y expedientes escolares. Partimos del panel que ya teníamos en PHP y dividimos la API en cuatro servicios que podemos desplegar por separado en Kubernetes. Pasamos los datos a PostgreSQL y usamos un gateway HTTPS para servir el panel y enviar cada petición al servicio que corresponde.
 
@@ -227,7 +220,15 @@ Vimos que Kubernetes repuso el pod que retiramos y que Catálogo siguió respond
 
 **Uso de IA.** Usamos Codex para revisar la convocatoria, la presentación y el repositorio. Nos apoyamos en la herramienta para desarrollar cambios en PHP y Kubernetes, automatizar pruebas y preparar la documentación. Los resultados de carga vienen del archivo generado por el script. La estimación de costos parte de los supuestos indicados en este reporte.
 
-**Validación académica.** Queda pendiente que el equipo revise el registro de integrantes, las entregas anteriores y la coevaluación. Dejamos el guion y las preguntas de preparación en el repositorio para ensayar la exposición y explicar el proyecto.
+## Contribuciones individuales
+
+Consolidamos la versión final y sus entregables en GitHub desde la cuenta sdk334. Presentamos la propuesta de arquitectura y la entrega final como trabajo del Equipo 9.
+
+| Integrante | Participación documentada |
+| --- | --- |
+| Paredes Martinez Jonathan Uriel | Carga inicial del prototipo escolar. El [commit b4ca335](https://github.com/sdk334/API-ESCOLAR-EQUIPO-9/commit/b4ca335) incorpora el panel y la API PHP. |
+| Maldonado Romero Daniel | Integrante del Equipo 9. El informe no cuenta con un registro verificable de sus tareas individuales. |
+| Rodriguez Flores Christopher Alejandro | Integrante del Equipo 9. El informe no cuenta con un registro verificable de sus tareas individuales. |
 
 **Material que consultamos.** Usamos la convocatoria y la rúbrica de ESCOM-IPN para el grupo 7CV1, nuestra presentación de Fase 1 y las guías de Google Cloud sobre GKE, Secret Manager, presupuestos y tarifas. La arquitectura, el procedimiento de despliegue y el contrato de la API están en el repositorio.
 

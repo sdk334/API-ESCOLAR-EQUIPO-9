@@ -1,0 +1,15 @@
+{
+  "institucion": "Instituto Politécnico Nacional",
+  "escuela": "Escuela Superior de Cómputo",
+  "carrera": "Ingeniería en Sistemas Computacionales",
+  "materia": "Sistemas Distribuidos",
+  "profesor": "Rodrigo Ojeda Santillan",
+  "grupo": "7CV1",
+  "semestre": "27/1",
+  "equipo": 9,
+  "integrantes": [
+    "Paredes Martinez Jonathan Uriel",
+    "Maldonado Romero Daniel",
+    "Rodriguez Flores Christopher Alejandro"
+  ]
+}

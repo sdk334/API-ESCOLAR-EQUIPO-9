@@ -1,5 +1,17 @@
 # Guion de exposición de SchoolHub · 12 minutos
 
+**Instituto Politécnico Nacional · Escuela Superior de Cómputo**
+
+Sistemas Distribuidos · Grupo 7CV1 · Equipo 9
+
+Profesor Rodrigo Ojeda Santillan
+
+**Integrantes**
+
+- Paredes Martinez Jonathan Uriel
+- Maldonado Romero Daniel
+- Rodriguez Flores Christopher Alejandro
+
 ## 1. SchoolHub · 0:00–0:30
 
 Buenos días. Somos el Equipo 9 y nuestro proyecto es SchoolHub. Lo usamos para llevar el control de alumnos, grupos, asistencias y calificaciones. Partimos del panel que ya teníamos y adaptamos su API para que pudiera funcionar con varias réplicas.

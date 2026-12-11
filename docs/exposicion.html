@@ -17,6 +17,15 @@
   strong { color: #9ef3ce; }
   ul { padding-left: 1.15em; display: grid; gap: .55em; }
   code { font-size: .85em; color: #bef4db; overflow-wrap: anywhere; }
+  .cover { background: #fff; color: #183633; text-align: center; gap: 1rem; }
+  .cover .institutions { display: grid; grid-template-columns: minmax(44px, 7vw) 1fr minmax(44px, 7vw); align-items: center; gap: 1rem; }
+  .cover .institutions img { max-width: 100%; height: min(12vh, 96px); object-fit: contain; }
+  .cover .institutions p { max-width: none; font-size: clamp(17px, 2vw, 28px); font-weight: 600; }
+  .cover .institutions p:first-child { color: #741d42; }
+  .cover .institutions p:last-child { color: #075e88; }
+  .cover h1 { font-size: clamp(52px, 8vw, 110px); line-height: 1; color: #086057; }
+  .cover > p, .cover li { max-width: none; font-size: clamp(16px, 1.8vw, 26px); }
+  .cover ul { list-style: none; padding: 0; gap: .2rem; }
   .flow { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; max-width: none; font-size: clamp(17px, 2.05vw, 29px); }
   .flow span { border: 1px solid #68b9a5; border-radius: .25rem; padding: .4em .6em; }
   .evidence { padding-block: 5vh; gap: clamp(.65rem, 2vh, 1.25rem); }
@@ -40,11 +49,20 @@
 </style>
 </head>
 <body>
-<section>
-  <small>ESCOM-IPN · Sistemas Distribuidos · 7CV1</small>
+<section class="cover">
+  <div class="institutions">
+    <img src="portada/ipn.png" alt="Escudo del IPN">
+    <div><p>Instituto Politécnico Nacional</p><p>Escuela Superior de Cómputo</p></div>
+    <img src="portada/escom.png" alt="Escudo de ESCOM">
+  </div>
   <h1>SchoolHub</h1>
-  <p>Cómo llevamos nuestra API escolar de PHP a Kubernetes</p>
-  <p>Equipo 9 · Exposición final</p>
+  <p>Exposición final · API escolar en Kubernetes</p>
+  <p>Sistemas Distribuidos · Grupo 7CV1 · Equipo 9 · Semestre 27/1<br>Profesor Rodrigo Ojeda Santillan</p>
+  <ul aria-label="Integrantes">
+    <li>Paredes Martinez Jonathan Uriel</li>
+    <li>Maldonado Romero Daniel</li>
+    <li>Rodriguez Flores Christopher Alejandro</li>
+  </ul>
 </section>
 <section class="evidence">
   <h2>El panel que conservamos</h2>

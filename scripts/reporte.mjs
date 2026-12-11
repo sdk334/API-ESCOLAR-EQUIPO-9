@@ -32,8 +32,24 @@ const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const inline = s => escape(s)
     .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+function renderCover(deliverable) {
+    const dir = path.join(path.dirname(sourceFile), 'portada');
+    const team = JSON.parse(fs.readFileSync(path.join(dir, 'equipo.json'), 'utf8'));
+    const logo = (file, alt) => '<img alt="' + alt + '" src="data:image/png;base64,' +
+        fs.readFileSync(path.join(dir, file)).toString('base64') + '">';
+    return '<div class="institutional-cover"><div class="institutions">' +
+        logo('ipn.png', 'Escudo del IPN') + '<div><p class="ipn">' + escape(team.institucion) +
+        '</p><p class="escom">' + escape(team.escuela) + '</p><p>' + escape(team.carrera) + '</p></div>' +
+        logo('escom.png', 'Escudo de ESCOM') + '</div><h1>SchoolHub</h1><p class="deliverable">' +
+        escape(deliverable) + ' · API escolar en Kubernetes</p><p>' +
+        escape(team.materia + ' · Grupo ' + team.grupo + ' · Equipo ' + team.equipo + ' · Semestre ' + team.semestre) +
+        '</p><p><strong>Profesor</strong> ' + escape(team.profesor) + '</p><p class="members"><strong>Integrantes</strong><br>' +
+        team.integrantes.map(escape).join('<br>') + '</p></div>';
+}
 function render(block) {
     const lines = block.trim().split(/\r?\n/);
+    const cover = block.match(/^\{\{PORTADA ([^}\n]+)\}\}$/);
+    if (cover) return renderCover(cover[1]);
     if (lines[0].startsWith('# ')) return '<h1>' + inline(lines[0].slice(2)) + '</h1>';
     if (lines[0].startsWith('## ')) return '<h2>' + inline(lines[0].slice(3)) + '</h2>';
     const figure = lines.length === 1 && lines[0].match(/^!\[([^\]]+)\]\((capturas-(?:gcp|schoolhub)\/[a-z0-9-]+\.jpg)\)$/);
@@ -60,10 +76,18 @@ function render(block) {
 const source = fs.readFileSync(sourceFile, 'utf8').replace('{{EVIDENCIA}}', evidenceText);
 const allSections = source.split('<!-- page -->');
 const firstAnnex = report ? allSections.findIndex(section => section.trimStart().startsWith('# Anexo A ·')) : -1;
-const sections = firstAnnex < 0 ? allSections : annexes ? allSections.slice(firstAnnex) : allSections.slice(0, firstAnnex);
+let sections = allSections;
+if (firstAnnex >= 0) {
+    sections = annexes ? ['{{PORTADA Anexos de evidencia}}', ...allSections.slice(firstAnnex)] : allSections.slice(0, firstAnnex);
+}
 const pages = sections.map((s, i) => {
     const content = s.trim();
-    const pageClass = i === 0 && report && !annexes ? 'cover' : content.startsWith('# Anexo E ·') ? 'app-evidence' : '';
+    let pageClass = '';
+    if (i === 0 && content.startsWith('{{PORTADA ')) {
+        pageClass = annexes ? 'annex-cover' : report ? 'report-cover' : 'proposal';
+    } else if (content.startsWith('# Anexo E ·')) {
+        pageClass = 'app-evidence';
+    }
     return '<section class="' + pageClass + '"' +
     '><header>ESCOM-IPN · 7CV1</header><main>' + content.split(/\r?\n\s*\r?\n/).map(render).join('') +
     '</main><footer><span>SchoolHub · Equipo 9</span><span>' + (i + 1) + ' / ' + sections.length + '</span></footer></section>';
@@ -82,10 +106,29 @@ table{border-collapse:collapse;width:100%;font-size:9.4pt;line-height:1.3}
 th,td{text-align:left;padding:6px 8px;vertical-align:top;border-bottom:1px solid #d3e3df}
 th{background:#0a6259;color:white}tr:nth-child(even) td{background:#f0f7f5}
 figure{margin:0 0 14px;break-inside:avoid}figure img{display:block;max-width:100%;max-height:130mm;object-fit:contain;object-position:left top;border:1px solid #b8cfca}figcaption{font-size:9.3pt;color:#355956;margin-top:5px}
-.app-evidence figure img{max-height:88mm}.app-evidence h1{font-size:23pt}.cover main{margin-top:20mm}.cover h1{font-size:43pt}.cover ol{columns:2}
+.app-evidence figure img{max-height:88mm}.app-evidence h1{font-size:23pt}
+.institutional-cover{text-align:center;border-bottom:1px solid #b8cfca;padding-bottom:12px;margin-bottom:16px}
+.institutional-cover .institutions{display:grid;grid-template-columns:64px 1fr 64px;gap:12px;align-items:center;margin-bottom:12px}
+.institutions img{width:100%;height:59px;object-fit:contain}.institutions p{margin:0}
+.institutions .ipn{font-weight:700;color:#741d42;font-size:15pt}.institutions .escom{font-weight:600;color:#075e88;font-size:13pt}
+.institutional-cover h1{font-size:33pt;margin:0 0 5px}
+.institutional-cover>p{margin:0 0 4px}.institutional-cover .deliverable{font-size:15pt;font-weight:600;margin-bottom:7px}
+.institutional-cover .members{margin-top:8px}
+.report-cover ol{columns:2}
+.report-cover header,.annex-cover header,.proposal header{display:none}
+.report-cover,.proposal{padding-top:16mm}
+.annex-cover main{margin-top:28mm}
+.annex-cover .institutions{grid-template-columns:95px 1fr 95px;margin-bottom:42px}
+.annex-cover .institutions img{height:95px}
+.annex-cover .institutional-cover{border-bottom:0}.annex-cover .institutional-cover h1{font-size:47pt}
+.annex-cover .institutional-cover .members{margin-top:40px}
+.proposal{font-size:10pt;line-height:1.35}.proposal h2{font-size:15pt;margin-bottom:7px}
+.proposal .institutional-cover{padding-bottom:9px;margin-bottom:12px}
+.proposal .institutional-cover h1{font-size:28pt}
+.proposal .institutions{margin-bottom:6px}
 @media print{body{background:white}section{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
 fs.mkdirSync(path.dirname(output), { recursive: true });
-const title = annexes ? 'SchoolHub · Anexos de evidencia' : 'SchoolHub · Reporte final';
+const title = annexes ? 'SchoolHub · Anexos de evidencia' : report ? 'SchoolHub · Reporte final' : 'SchoolHub · Propuesta de proyecto';
 fs.writeFileSync(output, '<!doctype html><html lang="es"><meta charset="utf-8"><title>' + title + '</title>' +
     '<style>' + css + '</style><body>' + pages.join('') + '</body></html>');
 

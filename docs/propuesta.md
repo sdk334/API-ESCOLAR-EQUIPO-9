@@ -1,6 +1,4 @@
-# Propuesta del Equipo 9 · API Escolar
-
-**ESCOM-IPN · Sistemas Distribuidos · 7CV1 · Semestre 27/1**
+{{PORTADA Propuesta de proyecto}}
 
 ## Problema
 
@@ -21,5 +19,5 @@ El alcance incluye el control de acceso por rol, cifrado en tránsito, secretos 
 
 ## Evidencia
 
-El repositorio concentra el código PHP, la definición de la infraestructura, la API OpenAPI, la bitácora y el procedimiento de verificación. El equipo registra las contribuciones individuales con el historial de Git y revisa los resultados locales junto con las métricas del entorno en nube.
+El repositorio concentra el código PHP, la definición de la infraestructura, la API OpenAPI, la bitácora y el procedimiento de verificación. El equipo revisa los resultados locales junto con las métricas del entorno en nube.
 
