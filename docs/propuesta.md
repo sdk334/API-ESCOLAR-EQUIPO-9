@@ -1,4 +1,4 @@
-{{PORTADA Propuesta de proyecto}}
+# Propuesta de proyecto
 
 ## Problema
 
