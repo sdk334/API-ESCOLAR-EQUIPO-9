@@ -8,7 +8,7 @@ Partimos de la aplicación que ya teníamos en PHP. La API y los datos dependía
 
 Corrimos la demo en un clúster local de k3d con dos nodos. Así pudimos comprobar el funcionamiento de Kubernetes con **0.00 MXN en cargos de nube**. En Google Cloud dejamos la facturación deshabilitada para el proyecto `schoolhub-equipo9-sdk334` y documentamos la alerta de presupuesto de la cuenta. [Costos en pesos mexicanos y configuración de la alerta](docs/costos.md).
 
-En Windows usamos Docker Desktop con contenedores Linux, PowerShell, `kubectl`, `k3d`, Node.js 20 o posterior y OpenSSL. Este ejemplo usa la instalación habitual de Git para Windows para encontrar OpenSSL. Ejecuta el siguiente bloque desde la raíz del repositorio.
+En Windows usamos Docker Desktop con contenedores Linux, PowerShell, `kubectl`, `k3d`, Node.js 20 o posterior y OpenSSL. Este ejemplo usa la instalación habitual de Git para Windows para encontrar OpenSSL. Ejecuta el siguiente bloque desde la raíz del repositorio
 
 ```powershell
 ./scripts/local.ps1 -OpenSsl 'C:/Program Files/Git/usr/bin/openssl.exe'
